@@ -1,140 +1,365 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="UTF‑8">
-<meta name="viewport" content="width=device‑width, initial‑scale=1.0">
-<title>Peaceful Store</title>
-<!-- Firebase SDK -->
-<script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-auth.js"></script>
-<style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif;}
-body{
-  min-height:100vh;
-  background:linear-gradient(160deg,#00b4d8,#7b2cbf);
-  padding:24px;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  position:relative;
-  overflow:hidden;
-}
-body::before{
-  content:"";
-  position:absolute;inset:0;
-  background-image:url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 24 24' fill='rgba(255,255,255,0.12)'%3E%3Cpath d='M20.3 4.9C18.7 4.2 16.9 3.7 15 3.5l-.6 1.2c-1.8-.2-3.7 0-5.4.5L8.4 3.5c-1.9.2-3.7.7-5.3 1.4C1.1 7.3.3 11.1 1 14.8c.8 1.2 2 2.2 3.3 2.9l1.3-1.7c1.1.8 2.3 1.4 3.6 1.8l.8-1.9c1.5.3 3 .3 4.5 0l.8 1.9c1.3-.4 2.5-1 3.6-1.8l1.3 1.7c1.3-.7 2.5-1.7 3.3-2.9.7-3.7-.1-7.5-2.3-9.9z'/%3E%3C/svg%3E");
-  background-size:80px;
-  opacity:0.7;
-}
-.container{
-  position:relative;z-index:2;
-  background:rgba(255,255,255,0.15);
-  backdrop-filter:blur(12px);
-  border-radius:20px;
-  padding:32px 24px;
-  width:100%;max-width:420px;
-  box-shadow:0 4px 20px rgba(0,0,0,0.15);
-  text-align:center;
-  color:#fff;
-}
-.box-inner{
-  background:rgba(255,255,255,0.2);
-  border-radius:16px;
-  padding:24px 20px;
-  margin-top:24px;
-}
-h1{font-size:28px;margin-bottom:12px;}
-.desc{font-size:17px;margin-bottom:24px;opacity:0.95;}
-.btn{
-  display:block;width:100%;
-  padding:14px 16px;margin:12px 0;
-  border:none;border-radius:12px;
-  font-size:17px;font-weight:bold;
-  cursor:pointer;
-}
-.btn‑login{
-  background:linear-gradient(90deg,#1d4ed8,#7e22ce);
-  color:#fff;
-}
-.hidden{display:none;}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digi Store - Cửa Hàng Kỹ Thuật Số</title>
+    <script src="https://tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cloudflare.com">
+    <style>
+        body {
+            background-color: #f8fafc; /* Trắng sứ dịu mắt (60%) */
+            color: #0f172a;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .product-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            transition: all 0.25s ease;
+        }
+        .product-card:hover {
+            border-color: #2563eb; /* Xanh dương chủ đạo */
+            box-shadow: 0 12px 24px -8px rgba(37, 99, 235, 0.15);
+            transform: translateY(-3px);
+        }
+        .btn-gold {
+            background: linear-gradient(135deg, #f59e0b 0%, #eab308 100%);
+            color: #0f172a;
+            transition: all 0.2s;
+        }
+        .btn-gold:hover {
+            filter: brightness(1.05);
+            box-shadow: 0 6px 15px -3px rgba(245, 158, 11, 0.4);
+        }
+    </style>
 </head>
-<body>
-<div class="container">
-  <h1>🛒 Peaceful Store</h1>
-  <div class="box-inner" id="login‑box">
-    <p class="desc">Vui lòng đăng nhập Gmail để xem cửa hàng</p>
-    <button class="btn btn‑login" onclick="dangNhapGmail()">🔑 Đăng nhập bằng Gmail</button>
-  </div>
+<body class="min-h-screen flex flex-col">
 
-  <div class="hidden" id="khach‑box">
-    <h3>📋 Bảng giá dịch vụ</h3>
-    <p>• Spotify 3 tháng: 68.000đ</p>
-    <p>• Spotify 12 tháng: 387.000đ</p>
-    <p>• YouTube 1 tháng: 18.000đ</p>
-    <p>• Nitro Trial 3 tháng: 35.000đ</p>
-    <br>
-    <p>👉 Liên hệ để đặt hàng</p>
-    <button class="btn btn‑login" onclick="dangXuat()">🔌 Đăng xuất</button>
-  </div>
+    <!-- Navbar: Xanh Royal đậm nổi bật trên nền trắng -->
+    <nav class="bg-blue-700 text-white sticky top-0 z-50 px-6 py-4 shadow-md">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <!-- Logo -->
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-amber-400 text-blue-950 rounded-xl flex items-center justify-center font-black text-xl shadow">
+                    D
+                </div>
+                <span class="text-2xl font-extrabold tracking-tight text-white">
+                    Digi<span class="text-amber-300">Store</span>
+                </span>
+            </div>
 
-  <div class="hidden" id="admin‑box">
-    <h3>🔧 Trang quản lý kho (Chỉ Admin taiphattt39@gmail.com)</h3>
-    <p>• Spotify 3 tháng: Còn 99</p>
-    <p>• YouTube 1 tháng: Còn 99</p>
-    <p>• Nitro Trial 3 tháng: Còn 99</p>
-    <button class="btn btn‑login" onclick="dangXuat()">🔌 Đăng xuất</button>
-  </div>
-</div>
+            <div class="flex items-center space-x-3">
+                <!-- Nút Admin (Chỉ hiện khi đúng Discord ID của bạn) -->
+                <button id="admin-btn" onclick="openAdminModal()" class="hidden bg-amber-400 hover:bg-amber-300 text-blue-950 px-3.5 py-2 rounded-lg text-sm font-bold items-center space-x-2 shadow transition">
+                    <i class="fa-solid fa-gear"></i>
+                    <span>Quản trị Shop</span>
+                </button>
 
-<script>
-// Khóa cấu hình Firebase của bạn
-const firebaseConfig = {
-  apiKey: "AIzaSyDTordco2fZ3orVztyYH2JsnSX2kgyw6Dw",
-  authDomain: "peaceful‑website‑44d08.firebaseapp.com",
-  projectId: "peaceful‑website‑44d08",
-  storageBucket: "peaceful‑website‑44d08.firebasestorage.app",
-  messagingSenderId: "1075609104295",
-  appId: "1:1075609104295:web:1473f7dd775ad4cf8d1082"
-};
-firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
-const provider = new firebase.auth.GoogleAuthProvider();
-const ADMIN_EMAIL = "taiphattt39@gmail.com";
+                <!-- Nút Đăng nhập Discord -->
+                <div id="auth-section">
+                    <button onclick="loginWithDiscord()" class="bg-white hover:bg-blue-50 text-blue-700 font-bold px-4 py-2 rounded-lg flex items-center space-x-2 shadow-sm transition">
+                        <i class="fa-brands fa-discord text-lg text-blue-600"></i>
+                        <span>Đăng nhập Discord</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
 
-// Kiểm tra nếu đã đăng nhập trước đó
-auth.onAuthStateChanged(user=>{
-  if(user){
-    if(user.email === ADMIN_EMAIL){
-      document.getElementById("login‑box").classList.add("hidden");
-      document.getElementById("admin‑box").classList.remove("hidden");
-    }else{
-      document.getElementById("login‑box").classList.add("hidden");
-      document.getElementById("khach‑box").classList.remove("hidden");
-    }
-  }
-})
+    <!-- Hero Section: Nền chuyển sắc Xanh dương kết hợp điểm nhấn Vàng -->
+    <header class="bg-gradient-to-br from-blue-700 via-blue-600 to-sky-600 text-white py-14 px-6 text-center relative overflow-hidden">
+        <div class="max-w-3xl mx-auto relative z-10">
+            <span class="inline-block px-3.5 py-1 text-xs font-bold tracking-wider text-blue-950 uppercase bg-amber-400 rounded-full shadow-sm mb-4">
+                ⚡ Thanh toán ZaloPay • Giao hàng qua Discord
+            </span>
+            <h1 class="text-4xl md:text-5xl font-extrabold mb-4 leading-tight">
+                Kho Sản Phẩm <span class="text-amber-300">Kỹ Thuật Số</span> Uy Tín
+            </h1>
+            <p class="text-blue-100 text-base md:text-lg mb-6">
+                Đăng nhập nhanh bằng tài khoản Discord, quét mã ZaloPay và nhận sản phẩm trực tiếp từ Admin.
+            </p>
+        </div>
+    </header>
 
-function dangNhapGmail(){
-  auth.signInWithPopup(provider)
-  .then(result=>{
-    const user = result.user;
-    if(user.email === ADMIN_EMAIL){
-      document.getElementById("login‑box").classList.add("hidden");
-      document.getElementById("admin‑box").classList.remove("hidden");
-    }else{
-      document.getElementById("login‑box").classList.add("hidden");
-      document.getElementById("khach‑box").classList.remove("hidden");
-    }
-  })
-  .catch(err=>{
-    alert("Lỗi đăng nhập: "+err.message);
-  })
-}
-function dangXuat(){
-  auth.signOut();
-  document.getElementById("khach‑box").classList.add("hidden");
-  document.getElementById("admin‑box").classList.add("hidden");
-  document.getElementById("login‑box").classList.remove("hidden");
-}
-</script>
-</body>
-</html>
+    <!-- Danh sách sản phẩm: Nền trắng sạch, thẻ sản phẩm viền xanh & nút mua vàng -->
+    <main id="products" class="max-w-7xl mx-auto px-6 py-12 flex-grow w-full">
+        <div class="flex justify-between items-center mb-8">
+            <h2 class="text-2xl font-extrabold text-slate-800 border-l-4 border-amber-400 pl-3">
+                Danh Sách Sản Phẩm
+            </h2>
+            <span class="text-xs font-semibold text-blue-700 bg-blue-100 px-3 py-1.5 rounded-full">
+                <i class="fa-solid fa-circle-check text-blue-600 mr-1"></i>Hỗ trợ duyệt đơn 24/7
+            </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="product-list"></div>
+    </main>
+
+    <!-- Footer: Xanh đậm đồng bộ -->
+    <footer class="bg-blue-900 text-blue-200 py-6 px-6 text-center text-sm">
+        <p>© 2026 <strong class="text-amber-300">Digi Store</strong> • Powered by GitHub Pages & Discord</p>
+    </footer>
+
+    <!-- Modal Thanh Toán ZaloPay -->
+    <div id="buy-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm hidden items-center justify-center z-50 px-4">
+        <div class="bg-white max-w-md w-full p-6 rounded-2xl border-2 border-blue-600 shadow-2xl">
+            <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
+                <div class="flex items-center space-x-2">
+                    <span class="bg-blue-600 text-white text-xs font-bold px-2.5 py-1 rounded">ZaloPay</span>
+                    <h3 class="text-lg font-bold text-slate-800" id="modal-title">Thanh toán đơn hàng</h3>
+                </div>
+                <button onclick="closeBuyModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+
+            <!-- Mã QR ZaloPay -->
+            <div class="bg-blue-50 p-3 rounded-xl w-48 h-48 mx-auto mb-4 flex items-center justify-center border border-blue-200">
+                <img id="zalopay-qr" src="" alt="QR ZaloPay" class="w-full h-full object-contain rounded-lg">
+            </div>
+
+            <!-- Thông tin chuyển khoản -->
+            <div class="bg-slate-50 p-4 rounded-xl mb-5 border border-slate-200 text-sm space-y-2.5">
+                <div class="flex justify-between">
+                    <span class="text-slate-500">Chủ tài khoản:</span>
+                    <span class="font-bold text-slate-800" id="zalo-owner">---</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-500">SĐT ZaloPay:</span>
+                    <span class="font-bold text-blue-600" id="zalo-phone">---</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-500">Số tiền:</span>
+                    <span class="font-extrabold text-amber-600 text-base" id="modal-price">0đ</span>
+                </div>
+                <div class="flex justify-between items-center pt-2 border-t border-slate-200">
+                    <span class="text-slate-500">Nội dung CK:</span>
+                    <div class="flex items-center space-x-2">
+                        <code id="transfer-content" class="bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-0.5 rounded font-bold select-all">DIGI123</code>
+                        <button onclick="copyContent()" class="text-blue-600 hover:text-blue-800" title="Copy nội dung">
+                            <i class="fa-regular fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <button id="confirm-btn" onclick="confirmPurchase()" class="w-full btn-gold font-extrabold py-3 rounded-xl flex items-center justify-center space-x-2">
+                <i class="fa-solid fa-paper-plane"></i>
+                <span>Tôi đã chuyển khoản (Gửi đơn duyệt)</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal Quản Trị Shop (Admin) -->
+    <div id="admin-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm hidden items-center justify-center z-50 px-4 overflow-y-auto py-8">
+        <div class="bg-white max-w-2xl w-full p-6 rounded-2xl border-2 border-blue-600 shadow-2xl my-auto">
+            <div class="flex justify-between items-center mb-5 pb-3 border-b border-slate-200">
+                <h3 class="text-xl font-extrabold text-blue-700"><i class="fa-solid fa-sliders mr-2 text-amber-500"></i>Quản Lý Sản Phẩm (Admin)</h3>
+                <button onclick="closeAdminModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+
+            <!-- Form thêm sản phẩm mới -->
+            <div class="bg-blue-50/70 p-4 rounded-xl border border-blue-200 mb-5">
+                <h4 class="text-sm font-bold text-blue-900 mb-3">+ Thêm sản phẩm mới</h4>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
+                    <input type="text" id="new-name" placeholder="Tên sản phẩm (VD: Nitro 1 Tháng)" class="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-800 focus:outline-none focus:border-blue-600">
+                    <input type="text" id="new-price" placeholder="Giá bán (VD: 85.000đ)" class="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-800 focus:outline-none focus:border-blue-600">
+                    <input type="number" id="new-stock" placeholder="Số lượng kho (VD: 10)" class="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-800 focus:outline-none focus:border-blue-600">
+                    <select id="new-icon" class="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-800 focus:outline-none focus:border-blue-600">
+                        <option value="fa-brands fa-discord text-blue-600">Icon Discord</option>
+                        <option value="fa-solid fa-robot text-sky-600">Icon Bot / Code</option>
+                        <option value="fa-solid fa-key text-amber-500">Icon Key / Tài khoản</option>
+                        <option value="fa-solid fa-server text-indigo-600">Icon VPS / Hosting</option>
+                        <option value="fa-solid fa-gamepad text-emerald-600">Icon Game</option>
+                    </select>
+                </div>
+                <input type="text" id="new-desc" placeholder="Mô tả ngắn sản phẩm..." class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-800 mb-3 focus:outline-none focus:border-blue-600">
+                <button onclick="addProduct()" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold px-4 py-2 rounded-lg transition">
+                    Thêm vào danh sách
+                </button>
+            </div>
+
+            <!-- Danh sách sản phẩm hiện tại -->
+            <div class="mb-5 max-h-48 overflow-y-auto space-y-2 pr-1" id="admin-product-list"></div>
+
+            <!-- Xuất code lưu GitHub -->
+            <div class="bg-amber-50 border border-amber-300 p-3.5 rounded-xl text-xs text-amber-950 flex flex-col sm:flex-row justify-between items-center gap-3">
+                <span>💡 Bấm nút bên cạnh để copy dữ liệu mới và dán đè vào biến <b>DEFAULT_PRODUCTS</b> trên GitHub để cập nhật cho mọi khách hàng.</span>
+                <button onclick="exportProductsCode()" class="shrink-0 btn-gold font-bold px-3.5 py-2 rounded-lg">
+                    Copy Code Lưu GitHub
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========================================================
+        // 1. CẤU HÌNH CỦA BẠN
+        // ========================================================
+        const CONFIG = {
+            DISCORD_CLIENT_ID: 'YOUR_DISCORD_CLIENT_ID',
+            ADMIN_DISCORD_ID: 'YOUR_ADMIN_DISCORD_ID',
+            DISCORD_WEBHOOK_URL: 'YOUR_DISCORD_WEBHOOK_URL',
+            ZALOPAY_OWNER: 'NGUYEN VAN A',
+            ZALOPAY_PHONE: '0901234567',
+            ZALOPAY_QR_IMAGE: 'https://qrserver.com'
+        };
+
+        // ========================================================
+        // 2. DANH SÁCH SẢN PHẨM MẶC ĐỊNH
+        // ========================================================
+        const DEFAULT_PRODUCTS = [
+            { id: 1, name: "Discord Nitro Boost 1 Tháng", price: "85.000đ", stock: 15, icon: "fa-brands fa-discord text-blue-600", desc: "Nâng cấp Nitro chính chủ, bảo hành full thời gian." },
+            { id: 2, name: "Source Code Bot Bán Hàng", price: "250.000đ", stock: 5, icon: "fa-solid fa-robot text-sky-600", desc: "Full code Node.js tự động giao hàng qua Discord." },
+            { id: 3, name: "Tài Khoản ChatGPT Plus", price: "120.000đ", stock: 8, icon: "fa-solid fa-key text-amber-500", desc: "Tài khoản dùng riêng 1 tháng, truy cập đầy đủ tính năng." }
+        ];
+
+        const REDIRECT_URI = window.location.origin + window.location.pathname;
+        let products = JSON.parse(localStorage.getItem('digi_products')) || DEFAULT_PRODUCTS;
+        let currentUser = null;
+        let selectedProduct = null;
+        let currentOrderCode = '';
+
+        function renderProducts() {
+            const container = document.getElementById('product-list');
+            container.innerHTML = products.map(p => `
+                <div class="product-card rounded-2xl p-6 flex flex-col justify-between shadow-sm">
+                    <div>
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="w-12 h-12 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-2xl">
+                                <i class="${p.icon}"></i>
+                            </div>
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-100">
+                                Kho: ${p.stock}
+                            </span>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-800 mb-2">${p.name}</h3>
+                        <p class="text-slate-500 text-sm mb-6">${p.desc}</p>
+                    </div>
+                    <div class="flex items-center justify-between pt-4 border-t border-slate-100">
+                        <span class="text-xl font-extrabold text-blue-700">${p.price}</span>
+                        <button onclick="openBuyModal(${p.id})" class="btn-gold text-sm font-bold px-4 py-2 rounded-lg">
+                            Mua ngay
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            const adminList = document.getElementById('admin-product-list');
+            if (adminList) {
+                adminList.innerHTML = products.map(p => `
+                    <div class="flex justify-between items-center bg-slate-50 border border-slate-200 px-3 py-2 rounded-lg text-sm">
+                        <div>
+                            <span class="font-bold text-slate-800">${p.name}</span>
+                            <span class="text-blue-600 font-semibold ml-2">(${p.price})</span>
+                        </div>
+                        <button onclick="deleteProduct(${p.id})" class="text-red-500 hover:text-red-700 px-2 py-1">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function addProduct() {
+            const name = document.getElementById('new-name').value.trim();
+            const price = document.getElementById('new-price').value.trim();
+            const stock = parseInt(document.getElementById('new-stock').value) || 1;
+            const icon = document.getElementById('new-icon').value;
+            const desc = document.getElementById('new-desc').value.trim() || "Sản phẩm kỹ thuật số chất lượng cao.";
+
+            if (!name || !price) {
+                alert('Vui lòng nhập tên và giá sản phẩm!');
+                return;
+            }
+
+            products.push({ id: Date.now(), name, price, stock, icon, desc });
+            localStorage.setItem('digi_products', JSON.stringify(products));
+            renderProducts();
+
+            document.getElementById('new-name').value = '';
+            document.getElementById('new-price').value = '';
+            document.getElementById('new-stock').value = '';
+            document.getElementById('new-desc').value = '';
+        }
+
+        function deleteProduct(id) {
+            products = products.filter(p => p.id !== id);
+            localStorage.setItem('digi_products', JSON.stringify(products));
+            renderProducts();
+        }
+
+        function exportProductsCode() {
+            const codeString = `const DEFAULT_PRODUCTS = ${JSON.stringify(products, null, 4)};`;
+            navigator.clipboard.writeText(codeString);
+            alert('Đã copy đoạn mã DEFAULT_PRODUCTS!\nBạn chỉ cần dán đè vào file index.html trên GitHub là xong.');
+        }
+
+        function openAdminModal() {
+            document.getElementById('admin-modal').classList.remove('hidden');
+            document.getElementById('admin-modal').classList.add('flex');
+        }
+
+        function closeAdminModal() {
+            document.getElementById('admin-modal').classList.add('hidden');
+            document.getElementById('admin-modal').classList.remove('flex');
+        }
+
+        function loginWithDiscord() {
+            if (CONFIG.DISCORD_CLIENT_ID === 'YOUR_DISCORD_CLIENT_ID') {
+                alert('Bạn chưa điền DISCORD_CLIENT_ID trong code!');
+                return;
+            }
+            const scope = encodeURIComponent('identify');
+            const redirect = encodeURIComponent(REDIRECT_URI);
+            window.location.href = `https://discord.com{CONFIG.DISCORD_CLIENT_ID}&redirect_uri=${redirect}&response_type=token&scope=${scope}`;
+        }
+
+        async function checkDiscordLogin() {
+            const fragment = new URLSearchParams(window.location.hash.slice(1));
+            const accessToken = fragment.get('access_token');
+            const tokenType = fragment.get('token_type');
+
+            if (accessToken) {
+                window.history.replaceState({}, document.title, window.location.pathname);
+                localStorage.setItem('discord_token', `${tokenType} ${accessToken}`);
+            }
+
+            const savedToken = localStorage.getItem('discord_token');
+            if (savedToken) {
+                const res = await fetch('https://discord.com', {
+                    headers: { authorization: savedToken }
+                });
+                if (res.ok) {
+                    currentUser = await res.json();
+                    const avatar = currentUser.avatar 
+                        ? `https://discordapp.com{currentUser.id}/${currentUser.avatar}.png` 
+                        : `https://discordapp.com`;
+
+                    document.getElementById('auth-section').innerHTML = `
+                        <div class="flex items-center space-x-2.5 bg-blue-800/80 px-3 py-1.5 rounded-full border border-blue-500">
+                            <img src="${avatar}" class="w-7 h-7 rounded-full border border-amber-300">
+                            <span class="font-semibold text-sm text-white">${currentUser.global_name || currentUser.username}</span>
+                            <button onclick="logout()" class="text-blue-200 hover:text-amber-300 pl-1" title="Đăng xuất">
+                                <i class="fa-solid fa-right-from-bracket"></i>
+                            </button>
+                        </div>
+                    `;
+
+                    if (currentUser.id === CONFIG.ADMIN_DISCORD_ID) {
+                        const adminBtn = document.getElementById('admin-btn');
+                        adminBtn.classList.remove('hidden');
+                        adminBtn.classList.add('flex');
+                    }
+                } else {
+                    logout();
+                }
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('discord_token');
+            location.reload();
+        }
+
+        function openBuyModal(productId) {
+            if (!currentUser) {
+           
