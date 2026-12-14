@@ -28,7 +28,13 @@ jobs:
           VIBE_PARTNER_KEY: ${{ secrets.VIBE_PARTNER_KEY }}
         run: |
           python - <<'PY'
-          import os, json, time, hmac, hashlib, urllib.request
+          import os
+          import json
+          import time
+          import hmac
+          import hashlib
+          import urllib.request
+          import urllib.error
 
           partner_id = os.environ["VIBE_PARTNER_ID"]
           partner_key = os.environ["VIBE_PARTNER_KEY"]
@@ -52,13 +58,14 @@ jobs:
               "X-Sign-Version": "2",
               "Accept": "application/json"
           })
-try:
-    with urllib.request.urlopen(request, timeout=30) as response:
-        result = json.loads(response.read().decode())
-except urllib.error.HTTPError as e:
-    print("HTTP STATUS:", e.code)
-    print("VIBESTORE ERROR:", e.read().decode("utf-8", errors="replace"))
-    raise
+
+          try:
+              with urllib.request.urlopen(request, timeout=30) as response:
+                  result = json.loads(response.read().decode())
+          except urllib.error.HTTPError as e:
+              print("HTTP STATUS:", e.code)
+              print("VIBESTORE ERROR:", e.read().decode("utf-8", errors="replace"))
+              raise
 
           products = result.get("data")
           if not isinstance(products, list):
