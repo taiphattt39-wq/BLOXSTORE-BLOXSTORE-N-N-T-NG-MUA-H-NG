@@ -52,9 +52,13 @@ jobs:
               "X-Sign-Version": "2",
               "Accept": "application/json"
           })
-
-          with urllib.request.urlopen(request, timeout=30) as response:
-              result = json.loads(response.read().decode())
+try:
+    with urllib.request.urlopen(request, timeout=30) as response:
+        result = json.loads(response.read().decode())
+except urllib.error.HTTPError as e:
+    print("HTTP STATUS:", e.code)
+    print("VIBESTORE ERROR:", e.read().decode("utf-8", errors="replace"))
+    raise
 
           products = result.get("data")
           if not isinstance(products, list):
