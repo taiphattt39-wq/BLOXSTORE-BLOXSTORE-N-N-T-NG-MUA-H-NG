@@ -1,0 +1,163 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sản phẩm | Digi Store</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6fc;color:#24243a;font-family:Arial,sans-serif}
+header{background:linear-gradient(120deg,#263b91,#7655df);color:white;padding:25px 18px}
+header h1{margin:0 0 8px}
+header p{margin:0;opacity:.85}
+main{max-width:1100px;margin:25px auto;padding:0 15px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+input,select,button{padding:12px;border:1px solid #ddd;border-radius:10px;font-size:14px}
+input{flex:1;min-width:180px}
+button{background:#6355d9;color:white;border:0;cursor:pointer}
+.stats{margin:15px 0;color:#666;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:15px}
+.card{background:white;padding:18px;border-radius:15px;box-shadow:0 3px 15px #2020500b}
+.card h3{margin:0 0 12px;font-size:17px}
+.price{font-size:20px;color:#654fe0;font-weight:bold;margin:12px 0}
+.meta{font-size:13px;color:#777;line-height:1.7}
+.empty{background:white;padding:30px;text-align:center;border-radius:14px;color:#777}
+footer{text-align:center;padding:30px;color:#888;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>DIGI STORE</h1>
+<p>Danh sách sản phẩm kỹ thuật số</p>
+</header>
+
+<main>
+<div class="toolbar">
+<input id="search" placeholder="Tìm tên hoặc mã sản phẩm...">
+<select id="category">
+<option value="">Tất cả danh mục</option>
+</select>
+<button onclick="loadProducts()">Làm mới</button>
+</div>
+
+<div class="stats" id="stats">Đang tải sản phẩm...</div>
+<div class="grid" id="products"></div>
+</main>
+
+<footer>Digi Store · Giá hiển thị = Giá CTV + 2.000đ</footer>
+
+<script>
+const API_URL = "http://127.0.0.1:5000/api/products";
+const productsBox = document.getElementById("products");
+const searchBox = document.getElementById("search");
+const categoryBox = document.getElementById("category");
+const stats = document.getElementById("stats");
+
+let allProducts = [];
+
+function money(value){
+  return Number(value || 0).toLocaleString("vi-VN") + "đ";
+}
+
+function getItems(data){
+  // Chấp nhận một số cấu trúc API phổ biến
+  if(Array.isArray(data)) return data;
+  if(Array.isArray(data.products)) return data.products;
+  if(Array.isArray(data.data)) return data.data;
+  if(data.data && Array.isArray(data.data.products)) return data.data.products;
+  return [];
+}
+
+function getPrice(p){
+  const price = Number(p.partnerPrice ?? p.partner_price ?? 0);
+  return price + 2000;
+}
+
+function render(){
+  const keyword = searchBox.value.toLowerCase().trim();
+  const category = categoryBox.value;
+
+  const filtered = allProducts.filter(p => {
+    const name = String(p.name || p.title || "").toLowerCase();
+    const id = String(p.id || p.code || "");
+    const cat = String(p.category || p.categoryName || "");
+    return (name.includes(keyword) || id.includes(keyword))
+      && (!category || cat === category);
+  });
+
+  stats.textContent = `Hiển thị ${filtered.length}/${allProducts.length} sản phẩm`;
+
+  if(!filtered.length){
+    productsBox.innerHTML =
+      '<div class="empty">Không tìm thấy sản phẩm.</div>';
+    return;
+  }
+
+  productsBox.innerHTML = filtered.map(p => {
+    const name = p.name || p.title || "Sản phẩm chưa có tên";
+    const id = p.id || p.code || "N/A";
+    const price = getPrice(p);
+    const stock = p.stock ?? p.quantity ?? "Chưa rõ";
+    const cat = p.category || p.categoryName || "Khác";
+
+    return `
+      <article class="card">
+        <h3>${escapeHTML(name)}</h3>
+        <div class="price">${money(price)}</div>
+        <div class="meta">
+          Mã: ${escapeHTML(id)}<br>
+          Danh mục: ${escapeHTML(cat)}<br>
+          Tồn kho: ${escapeHTML(stock)}
+        </div>
+      </article>`;
+  }).join("");
+}
+
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",
+    '"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+async function loadProducts(){
+  stats.textContent = "Đang tải sản phẩm...";
+  productsBox.innerHTML = "";
+
+  try{
+    const response = await fetch(API_URL);
+    const result = await response.json();
+
+    if(!response.ok || result.error){
+      throw new Error(result.error || "Lỗi API");
+    }
+
+    allProducts = getItems(result);
+
+    const categories = [...new Set(
+      allProducts.map(p => p.category || p.categoryName || "Khác")
+    )];
+
+    categoryBox.innerHTML =
+      '<option value="">Tất cả danh mục</option>' +
+      categories.map(c =>
+        `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`
+      ).join("");
+
+    render();
+
+  }catch(error){
+    stats.textContent = "Không thể tải sản phẩm.";
+    productsBox.innerHTML =
+      '<div class="empty">Chưa kết nối được backend. Hãy kiểm tra máy chủ Digi Store và API Vibe Store.</div>';
+  }
+}
+
+searchBox.addEventListener("input", render);
+categoryBox.addEventListener("change", render);
+
+loadProducts();
+</script>
+</body>
+</html>
