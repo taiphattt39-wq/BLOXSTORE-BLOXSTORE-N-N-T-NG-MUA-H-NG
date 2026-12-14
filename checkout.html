@@ -1,0 +1,275 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout | Digi Store</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090d18;color:#edf2ff;
+ font-family:Arial,sans-serif
+}
+header{
+ padding:18px 7%;border-bottom:1px solid #29364d;
+ display:flex;justify-content:space-between;align-items:center
+}
+.logo{font-size:22px;font-weight:bold}
+.logo span{color:#5685ff}
+header a{color:#aebcda;text-decoration:none;font-size:13px}
+.container{max-width:950px;margin:35px auto;padding:0 17px}
+h1{font-size:27px;margin-bottom:8px}
+.muted{color:#8e9bb2;font-size:13px}
+.layout{display:grid;grid-template-columns:1.3fr .7fr;gap:20px}
+.card{
+ background:#111827;border:1px solid #29364d;
+ border-radius:15px;padding:22px
+}
+.card h2{font-size:17px;margin:0 0 20px}
+.field{margin-bottom:17px}
+label{display:block;color:#8e9bb2;font-size:12px;margin-bottom:8px}
+input,select,textarea{
+ width:100%;padding:13px;background:#182235;
+ border:1px solid #29364d;border-radius:9px;
+ color:white;outline:none;font:inherit
+}
+textarea{resize:vertical;min-height:80px}
+.row{
+ display:flex;justify-content:space-between;align-items:center;
+ gap:12px;padding:13px 0;border-bottom:1px solid #29364d;
+ font-size:13px
+}
+.row:last-child{border:0}
+.total{font-size:23px;color:#20c997;font-weight:bold}
+.btn{
+ width:100%;border:0;border-radius:10px;padding:14px;
+ background:#5685ff;color:white;font-size:14px;
+ font-weight:bold;cursor:pointer
+}
+.notice{
+ background:#192a45;border:1px solid #2c4770;
+ color:#c5d8ff;border-radius:10px;
+ padding:12px;font-size:12px;line-height:1.6;
+ margin-bottom:17px
+}
+.success{display:none;text-align:center;padding:22px 10px}
+.success h2{color:#20c997}
+.order-code{font-size:22px;font-weight:bold;color:#9cb7ff;margin:15px 0}
+footer{text-align:center;color:#8e9bb2;font-size:11px;padding:30px}
+@media(max-width:700px){
+ .layout{grid-template-columns:1fr}
+ .container{margin:25px auto}
+ .card{padding:18px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">DIGI <span>STORE</span></div>
+ <a href="products.html">← Cửa hàng</a>
+</header>
+
+<main class="container">
+
+ <h1>Thanh toán đơn hàng</h1>
+ <p class="muted">Kiểm tra sản phẩm và thông tin đơn hàng.</p>
+
+ <div class="notice">
+  Chế độ DEMO: chưa có thanh toán thật, chưa gửi đơn đến Vibe Store.
+ </div>
+
+ <div class="layout">
+
+  <section class="card" id="checkoutForm">
+   <h2>Thông tin khách hàng</h2>
+
+   <form id="orderForm">
+
+    <div class="field">
+     <label>Sản phẩm</label>
+     <select id="product" required>
+      <option value="">-- Chọn sản phẩm --</option>
+      <option value="spotify">Spotify Premium 3 tháng</option>
+      <option value="youtube">YouTube Premium 1 tháng</option>
+      <option value="canva">Canva Pro 6 tháng</option>
+      <option value="gemini">Gemini Premium 1 năm</option>
+      <option value="capcut">CapCut Pro 7 ngày</option>
+     </select>
+    </div>
+
+    <div class="field">
+     <label>Số lượng</label>
+     <input id="quantity" type="number" min="1" max="10" value="1" required>
+    </div>
+
+    <div class="field">
+     <label>Tên khách hàng / biệt danh</label>
+     <input id="customer" maxlength="40" placeholder="Nhập tên hiển thị" required>
+    </div>
+
+    <div class="field">
+     <label>Ghi chú</label>
+     <textarea id="note" maxlength="300" placeholder="Ghi chú thêm..."></textarea>
+    </div>
+
+    <button class="btn" type="submit">TẠO ĐƠN HÀNG DEMO</button>
+   </form>
+  </section>
+
+  <aside class="card">
+   <h2>Chi tiết đơn hàng</h2>
+
+   <div class="row">
+    <span class="muted">Sản phẩm</span>
+    <b id="summaryProduct">Chưa chọn</b>
+   </div>
+
+   <div class="row">
+    <span class="muted">Đơn giá</span>
+    <b id="unitPrice">0đ</b>
+   </div>
+
+   <div class="row">
+    <span class="muted">Số lượng</span>
+    <b id="summaryQuantity">1</b>
+   </div>
+
+   <div class="row">
+    <span class="muted">Tạm tính</span>
+    <b id="subtotal">0đ</b>
+   </div>
+
+   <div class="row">
+    <b>Tổng tiền</b>
+    <span class="total" id="total">0đ</span>
+   </div>
+
+   <p class="muted">Giá hiện tại là giá demo, chưa đồng bộ API.</p>
+  </aside>
+
+ </div>
+
+ <section class="card success" id="success">
+  <h2>Đã tạo đơn demo!</h2>
+  <p class="muted">Mã đơn hàng:</p>
+  <div class="order-code" id="createdOrder"></div>
+  <p id="successProduct"></p>
+  <p class="muted" id="successTotal"></p>
+  <p class="muted">Đơn chưa phát sinh thanh toán thật.</p>
+  <button class="btn" onclick="location.href='products.html'">
+   Về cửa hàng
+  </button>
+ </section>
+
+</main>
+
+<footer>DIGI STORE © 2026</footer>
+
+<script>
+const catalog={
+ spotify:{name:"Spotify Premium 3 tháng",price:67000},
+ youtube:{name:"YouTube Premium 1 tháng",price:15000},
+ canva:{name:"Canva Pro 6 tháng",price:27000},
+ gemini:{name:"Gemini Premium 1 năm",price:27000},
+ capcut:{name:"CapCut Pro 7 ngày",price:9000}
+};
+
+const product=document.getElementById("product");
+const quantity=document.getElementById("quantity");
+
+function money(value){
+ return Number(value).toLocaleString("vi-VN")+"đ";
+}
+
+function updateSummary(){
+ const item=catalog[product.value];
+ const qty=Math.max(1,Math.min(10,Number(quantity.value)||1));
+ quantity.value=qty;
+
+ document.getElementById("summaryProduct").textContent=
+ item?item.name:"Chưa chọn";
+
+ document.getElementById("unitPrice").textContent=
+ item?money(item.price):"0đ";
+
+ document.getElementById("summaryQuantity").textContent=qty;
+
+ const total=item?item.price*qty:0;
+ document.getElementById("subtotal").textContent=money(total);
+ document.getElementById("total").textContent=money(total);
+}
+
+product.addEventListener("change",updateSummary);
+quantity.addEventListener("input",updateSummary);
+
+// Nhận sản phẩm từ đường dẫn
+const params=new URLSearchParams(location.search);
+const selectedProduct=params.get("product");
+const selectedQuantity=params.get("quantity");
+
+if(selectedProduct && catalog[selectedProduct]){
+ product.value=selectedProduct;
+}
+if(selectedQuantity){
+ quantity.value=Math.max(1,Math.min(10,Number(selectedQuantity)||1));
+}
+
+updateSummary();
+
+document.getElementById("orderForm").addEventListener("submit",function(e){
+ e.preventDefault();
+
+ const item=catalog[product.value];
+ const qty=Number(quantity.value);
+ const customer=document.getElementById("customer").value.trim();
+ const note=document.getElementById("note").value.trim();
+
+ if(!item || !customer || !Number.isInteger(qty)||qty<1||qty>10){
+  alert("Vui lòng kiểm tra lại thông tin.");
+  return;
+ }
+
+ let orders=[];
+ try{
+  orders=JSON.parse(localStorage.getItem("digi_demo_orders")||"[]");
+  if(!Array.isArray(orders))orders=[];
+ }catch(error){
+  alert("Không đọc được dữ liệu đơn.");
+  return;
+ }
+
+ const id="DG-"+String(Date.now()).slice(-8);
+
+ const order={
+  id:id,
+  customer:customer,
+  product:item.name+" x"+qty,
+  total:item.price*qty,
+  status:"pending",
+  note:note
+ };
+
+ orders.push(order);
+ localStorage.setItem("digi_demo_orders",JSON.stringify(orders));
+
+ document.getElementById("createdOrder").textContent=id;
+ document.getElementById("successProduct").textContent=
+ item.name+" × "+qty;
+ document.getElementById("successTotal").textContent=
+ "Tổng tiền demo: "+money(order.total);
+
+ document.querySelector(".layout").style.display="none";
+ document.querySelector(".notice").style.display="none";
+ document.querySelector(".container h1").style.display="none";
+ document.querySelector(".container>.muted").style.display="none";
+ document.getElementById("success").style.display="block";
+ window.scrollTo(0,0);
+});
+</script>
+
+</body>
+     </html>
+     
