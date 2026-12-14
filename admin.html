@@ -1,0 +1,398 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digi Store | Admin</title>
+<style>
+:root {
+  --bg:#090d18;
+  --panel:#111827;
+  --panel2:#182235;
+  --line:#263349;
+  --text:#edf2ff;
+  --muted:#8d9bb3;
+  --blue:#537dff;
+  --green:#21c78a;
+  --orange:#ffb454;
+  --red:#ff6577;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Arial,sans-serif;min-height:100vh
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.layout{display:flex;min-height:100vh}
+.sidebar{
+  width:245px;background:#0d1423;border-right:1px solid var(--line);
+  padding:22px 14px;position:fixed;inset:0 auto 0 0;z-index:5
+}
+.brand{font-size:22px;font-weight:bold;padding:8px 12px 25px}
+.brand span{color:var(--blue)}
+.tag{font-size:10px;color:var(--green);letter-spacing:2px;margin-top:7px}
+.nav-label{color:var(--muted);font-size:11px;padding:15px 12px 8px}
+.nav button{
+  width:100%;border:0;background:transparent;color:#aab7cd;
+  text-align:left;padding:13px 12px;border-radius:9px;margin:3px 0
+}
+.nav button:hover,.nav button.active{background:#1b2b4a;color:white}
+.nav button.active{border-left:3px solid var(--blue)}
+.sidebar-bottom{
+  position:absolute;bottom:20px;left:18px;right:18px;
+  color:var(--muted);font-size:12px;line-height:1.7
+}
+.main{margin-left:245px;width:calc(100% - 245px);padding:26px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:28px}
+.topbar h1{font-size:23px;margin:0}
+.topbar p{color:var(--muted);font-size:13px;margin:7px 0 0}
+.demo{background:#382b17;color:var(--orange);padding:8px 12px;border-radius:20px;font-size:11px}
+.page{display:none}.page.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.card{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:13px;padding:18px
+}
+.stat-label{color:var(--muted);font-size:12px}
+.stat-value{font-size:25px;font-weight:bold;margin-top:12px}
+.stat-note{font-size:11px;color:var(--muted);margin-top:8px}
+.section-title{font-size:16px;margin:25px 0 14px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px}
+input,select{
+  background:var(--panel2);color:white;border:1px solid var(--line);
+  border-radius:8px;padding:11px;outline:none;min-width:0
+}
+input{flex:1;min-width:150px}
+.btn{
+  border:0;border-radius:8px;padding:10px 14px;
+  background:var(--blue);color:white;font-weight:bold
+}
+.btn.secondary{background:#26354e}
+.btn.green{background:#147c5b}
+.btn.orange{background:#87551e}
+.btn.red{background:#873344}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{padding:14px 12px;text-align:left;border-bottom:1px solid var(--line);font-size:13px}
+th{color:var(--muted);font-weight:normal}
+td{color:#dce5f6}
+.status{display:inline-block;padding:6px 9px;border-radius:20px;font-size:11px;background:#26354e}
+.status.paid,.status.delivered{color:var(--green);background:#12352e}
+.status.pending{color:var(--orange);background:#3b2d1b}
+.status.processing{color:#91aaff;background:#202d51}
+.status.cancelled{color:var(--red);background:#40232c}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px;margin-top:18px}
+.panel h3{margin:0 0 15px;font-size:15px}
+.info{color:var(--muted);font-size:13px;line-height:1.8}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.product-name{font-weight:bold}
+.small{font-size:11px;color:var(--muted);margin-top:5px}
+.empty{text-align:center;color:var(--muted);padding:25px}
+.notice{background:#172747;border:1px solid #294779;padding:13px;border-radius:9px;color:#c4d5ff;font-size:12px;line-height:1.7;margin-bottom:15px}
+.footer{color:var(--muted);font-size:11px;margin-top:30px;text-align:center}
+.mobile-head{display:none}
+@media(max-width:900px){
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:650px){
+ .sidebar{width:100%;height:auto;position:relative;padding:10px;border-right:0;border-bottom:1px solid var(--line)}
+ .brand{padding:7px 9px 12px;font-size:19px}
+ .tag{display:inline;margin-left:8px}
+ .nav-label,.sidebar-bottom{display:none}
+ .nav{display:flex;overflow-x:auto;gap:5px}
+ .nav button{white-space:nowrap;width:auto;padding:10px;font-size:12px}
+ .layout{display:block}
+ .main{margin:0;width:100%;padding:17px}
+ .topbar h1{font-size:19px}
+ .grid{gap:9px}
+ .card{padding:13px}
+ .stat-value{font-size:20px}
+}
+</style>
+</head>
+<body>
+
+<div class="layout">
+<aside class="sidebar">
+  <div class="brand">DIGI <span>STORE</span><div class="tag">ADMIN PANEL</div></div>
+  <div class="nav-label">QUẢN LÝ CỬA HÀNG</div>
+  <nav class="nav">
+    <button class="active" data-page="dashboard">▦ Dashboard</button>
+    <button data-page="products">▣ Sản phẩm</button>
+    <button data-page="orders">▤ Đơn hàng</button>
+    <button data-page="payment">◈ Thanh toán</button>
+    <button data-page="delivery">➤ Giao hàng</button>
+    <button data-page="vibe">⟳ Đồng bộ Vibe</button>
+    <button data-page="settings">⚙ Cài đặt</button>
+  </nav>
+  <div class="sidebar-bottom">
+    DIGI STORE ADMIN<br>
+    Version 1.0.0<br>
+    <span style="color:var(--orange)">DEMO MODE</span>
+  </div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+ <div>
+  <h1 id="pageTitle">Dashboard</h1>
+  <p>Hệ thống quản lý Digi Store</p>
+ </div>
+ <div class="demo">● DEMO MODE</div>
+</header>
+
+<!-- DASHBOARD -->
+<section class="page active" id="dashboard">
+ <div class="grid">
+  <div class="card"><div class="stat-label">Tổng đơn hàng</div><div class="stat-value" id="totalOrders">0</div><div class="stat-note">Đơn hàng trong trình duyệt</div></div>
+  <div class="card"><div class="stat-label">Chờ thanh toán</div><div class="stat-value" id="pendingOrders">0</div><div class="stat-note">Đang chờ xử lý</div></div>
+  <div class="card"><div class="stat-label">Đã giao</div><div class="stat-value" id="deliveredOrders">0</div><div class="stat-note">Đơn hoàn tất demo</div></div>
+  <div class="card"><div class="stat-label">Doanh thu demo</div><div class="stat-value" id="revenue">0đ</div><div class="stat-note">Không phải doanh thu thật</div></div>
+ </div>
+ <h3 class="section-title">Đơn hàng gần đây</h3>
+ <div class="card table-wrap">
+  <table><thead><tr><th>Mã đơn</th><th>Sản phẩm</th><th>Tổng tiền</th><th>Trạng thái</th></tr></thead>
+  <tbody id="recentOrders"></tbody></table>
+ </div>
+ <div class="panel">
+  <h3>Thông tin hệ thống</h3>
+  <div class="row"><span class="info">Chế độ hoạt động</span><b style="color:var(--orange)">Demo</b></div>
+  <div class="row"><span class="info">Kết nối backend</span><b>Chưa kết nối</b></div>
+  <div class="row"><span class="info">Vibe Store API</span><b>Chưa kết nối</b></div>
+ </div>
+</section>
+
+<!-- PRODUCTS -->
+<section class="page" id="products">
+ <div class="notice">Danh sách sản phẩm minh họa. Giá và tồn kho chưa được lấy trực tiếp từ Vibe Store.</div>
+ <div class="toolbar">
+  <input id="productSearch" placeholder="Tìm sản phẩm..." oninput="renderProducts()">
+ </div>
+ <div class="card table-wrap">
+  <table><thead><tr><th>Sản phẩm</th><th>Giá nhập</th><th>Giá bán</th><th>Trạng thái</th></tr></thead>
+  <tbody id="productRows"></tbody></table>
+ </div>
+</section>
+
+<!-- ORDERS -->
+<section class="page" id="orders">
+ <div class="notice">Các đơn dưới đây là dữ liệu thử nghiệm. Thay đổi trạng thái không xác nhận thanh toán thật.</div>
+ <div class="toolbar">
+  <input id="orderSearch" placeholder="Tìm mã đơn hoặc sản phẩm..." oninput="renderOrders()">
+  <select id="orderFilter" onchange="renderOrders()">
+   <option value="all">Tất cả trạng thái</option>
+   <option value="pending">Chờ thanh toán</option>
+   <option value="paid">Đã thanh toán (demo)</option>
+   <option value="processing">Đang xử lý</option>
+   <option value="delivered">Đã giao</option>
+   <option value="cancelled">Đã hủy</option>
+  </select>
+ </div>
+ <div class="card table-wrap">
+  <table><thead><tr><th>Mã đơn</th><th>Sản phẩm</th><th>Khách hàng</th><th>Tổng tiền</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+  <tbody id="orderRows"></tbody></table>
+ </div>
+</section>
+
+<!-- PAYMENT -->
+<section class="page" id="payment">
+ <div class="notice">Khu vực thanh toán hiện chỉ để theo dõi dữ liệu demo. Chưa nhận tiền, chưa kiểm tra giao dịch ngân hàng và chưa có QR thanh toán thật.</div>
+ <div class="grid">
+  <div class="card"><div class="stat-label">Đơn chờ thanh toán</div><div class="stat-value" id="payPending">0</div></div>
+  <div class="card"><div class="stat-label">Đơn đã đánh dấu thanh toán</div><div class="stat-value" id="payPaid">0</div></div>
+ </div>
+ <div class="panel">
+  <h3>Quy trình thanh toán dự kiến</h3>
+  <div class="row"><span>1. Khách tạo đơn</span><span class="status pending">Chờ thanh toán</span></div>
+  <div class="row"><span>2. Admin kiểm tra giao dịch ngoài hệ thống</span><span class="status processing">Kiểm tra</span></div>
+  <div class="row"><span>3. Cập nhật trạng thái đơn</span><span class="status paid">Đã xác nhận</span></div>
+ </div>
+</section>
+
+<!-- DELIVERY -->
+<section class="page" id="delivery">
+ <div class="notice">Quản lý tiến độ giao hàng minh họa. Không tự động mua hàng hoặc giao tài khoản từ nhà cung cấp.</div>
+ <div class="card table-wrap">
+  <table><thead><tr><th>Mã đơn</th><th>Sản phẩm</th><th>Trạng thái</th><th>Ghi chú</th></tr></thead>
+  <tbody id="deliveryRows"></tbody></table>
+ </div>
+</section>
+
+<!-- VIBE -->
+<section class="page" id="vibe">
+ <div class="notice">Kết nối Vibe Store cần backend riêng. Không nhập Partner Key hoặc API Secret tại trang HTML này.</div>
+ <div class="panel">
+  <h3>Vibe Store API</h3>
+  <div class="row"><span class="info">API Base</span><b>vibestore.vn/api/v1/shop</b></div>
+  <div class="row"><span class="info">Phạm vi dự kiến</span><b>ALL</b></div>
+  <div class="row"><span class="info">Đọc danh sách sản phẩm</span><span class="status pending">Chưa kết nối</span></div>
+  <div class="row"><span class="info">Đọc số dư ví CTV</span><span class="status pending">Chưa kết nối</span></div>
+  <div class="row"><span class="info">Tạo đơn nhà cung cấp</span><span class="status pending">Không tự động</span></div>
+  <button class="btn" onclick="alert('Demo: chưa có backend để đồng bộ Vibe Store.')">Kiểm tra kết nối demo</button>
+ </div>
+ <div class="panel">
+  <h3>Quy tắc giá</h3>
+  <p class="info">Giá bán dự kiến = giá CTV Vibe Store + mức cộng giá cài đặt. Giá sẽ chỉ được cập nhật khi backend được kết nối và kiểm tra API thành công.</p>
+ </div>
+</section>
+
+<!-- SETTINGS -->
+<section class="page" id="settings">
+ <div class="notice">Cài đặt dưới đây chỉ lưu trong trình duyệt hiện tại. Chưa phải cấu hình bảo mật trên máy chủ.</div>
+ <div class="panel">
+  <h3>Cấu hình giá</h3>
+  <label class="info">Mức cộng giá mặc định (VNĐ)</label>
+  <input id="markup" type="number" min="0" value="2000" style="width:100%;margin:10px 0">
+  <button class="btn" onclick="saveSettings()">Lưu cấu hình demo</button>
+ </div>
+ <div class="panel">
+  <h3>Thông tin cửa hàng</h3>
+  <div class="info">Tên cửa hàng</div>
+  <input value="Digi Store" style="width:100%;margin:9px 0" disabled>
+  <div class="info">Phiên bản</div>
+  <p>1.0.0 - Admin Demo</p>
+ </div>
+ <div class="panel">
+  <h3>Dữ liệu demo</h3>
+  <p class="info">Xóa dữ liệu đơn hàng thử nghiệm đã lưu trên trình duyệt.</p>
+  <button class="btn red" onclick="resetDemo()">Đặt lại dữ liệu demo</button>
+ </div>
+</section>
+
+<div class="footer">DIGI STORE © 2026 · ADMIN DEMO</div>
+</main>
+</div>
+
+<script>
+const initialOrders = [
+ {id:"DG-0001",product:"Spotify Premium 3 tháng",customer:"Khách demo 01",price:69000,status:"pending",note:""},
+ {id:"DG-0002",product:"YouTube Premium 1 tháng",customer:"Khách demo 02",price:17000,status:"paid",note:"Đơn thử nghiệm"},
+ {id:"DG-0003",product:"Canva Pro 6 tháng",customer:"Khách demo 03",price:29000,status:"processing",note:""},
+ {id:"DG-0004",product:"Gemini Pro 1 năm",customer:"Khách demo 04",price:29000,status:"delivered",note:"Đã giao demo"}
+];
+
+const products = [
+ {name:"Spotify Premium 3 tháng",cost:67000,stock:true},
+ {name:"YouTube Premium 1 tháng",cost:15000,stock:true},
+ {name:"Canva Pro 6 tháng",cost:27000,stock:true},
+ {name:"Gemini Pro 1 năm",cost:27000,stock:false}
+];
+
+let orders = JSON.parse(localStorage.getItem("digi_demo_orders") || "null") || initialOrders;
+let markup = Number(localStorage.getItem("digi_demo_markup") || 2000);
+
+function money(n){
+ return Number(n).toLocaleString("vi-VN")+"đ";
+}
+function saveOrders(){
+ localStorage.setItem("digi_demo_orders",JSON.stringify(orders));
+}
+function statusText(s){
+ return {
+  pending:"Chờ thanh toán",
+  paid:"Đã thanh toán (demo)",
+  processing:"Đang xử lý",
+  delivered:"Đã giao",
+  cancelled:"Đã hủy"
+ }[s] || s;
+}
+function statusClass(s){
+ return s;
+}
+function badge(s){
+ return `<span class="status ${statusClass(s)}">${statusText(s)}</span>`;
+}
+
+document.querySelectorAll(".nav button").forEach(btn=>{
+ btn.addEventListener("click",()=>{
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById(btn.dataset.page).classList.add("active");
+  document.getElementById("pageTitle").textContent=btn.textContent.trim();
+  renderAll();
+ });
+});
+
+function renderDashboard(){
+ document.getElementById("totalOrders").textContent=orders.length;
+ document.getElementById("pendingOrders").textContent=orders.filter(o=>o.status==="pending").length;
+ document.getElementById("deliveredOrders").textContent=orders.filter(o=>o.status==="delivered").length;
+ const revenue=orders.filter(o=>o.status==="delivered").reduce((a,o)=>a+o.price,0);
+ document.getElementById("revenue").textContent=money(revenue);
+ document.getElementById("payPending").textContent=orders.filter(o=>o.status==="pending").length;
+ document.getElementById("payPaid").textContent=orders.filter(o=>o.status==="paid"||o.status==="processing"||o.status==="delivered").length;
+ document.getElementById("recentOrders").innerHTML=orders.slice(-5).reverse().map(o=>
+ `<tr><td>${o.id}</td><td>${o.product}</td><td>${money(o.price)}</td><td>${badge(o.status)}</td></tr>`
+ ).join("") || `<tr><td colspan="4" class="empty">Chưa có đơn hàng</td></tr>`;
+}
+
+function renderProducts(){
+ const q=(document.getElementById("productSearch").value||"").toLowerCase();
+ document.getElementById("productRows").innerHTML=products.filter(p=>p.name.toLowerCase().includes(q)).map(p=>
+ `<tr><td><div class="product-name">${p.name}</div><div class="small">Dữ liệu minh họa</div></td>
+ <td>${money(p.cost)}</td><td>${money(p.cost+markup)}</td>
+ <td>${p.stock?'<span class="status paid">Còn hàng demo</span>':'<span class="status pending">Hết hàng demo</span>'}</td></tr>`
+ ).join("") || `<tr><td colspan="4" class="empty">Không tìm thấy sản phẩm</td></tr>`;
+}
+
+function renderOrders(){
+ const q=(document.getElementById("orderSearch").value||"").toLowerCase();
+ const filter=document.getElementById("orderFilter").value;
+ const list=orders.filter(o=>
+ (filter==="all"||o.status===filter) &&
+ (o.id.toLowerCase().includes(q)||o.product.toLowerCase().includes(q))
+ );
+ document.getElementById("orderRows").innerHTML=list.map(o=>
+ `<tr><td>${o.id}</td><td>${o.product}</td><td>${o.customer}</td><td>${money(o.price)}</td><td>${badge(o.status)}</td>
+ <td><select onchange="changeStatus('${o.id}',this.value)">
+ ${["pending","paid","processing","delivered","cancelled"].map(s=>`<option value="${s}" ${o.status===s?"selected":""}>${statusText(s)}</option>`).join("")}
+ </select></td></tr>`
+ ).join("") || `<tr><td colspan="6" class="empty">Không có đơn hàng phù hợp</td></tr>`;
+}
+
+function renderDelivery(){
+ const list=orders.filter(o=>["paid","processing","delivered"].includes(o.status));
+ document.getElementById("deliveryRows").innerHTML=list.map(o=>
+ `<tr><td>${o.id}</td><td>${o.product}</td><td>${badge(o.status)}</td><td>${o.note||"Chưa có ghi chú"}</td></tr>`
+ ).join("") || `<tr><td colspan="4" class="empty">Chưa có đơn cần giao</td></tr>`;
+}
+
+function changeStatus(id,status){
+ const order=orders.find(o=>o.id===id);
+ if(!order)return;
+ order.status=status;
+ saveOrders();
+ renderAll();
+}
+function saveSettings(){
+ markup=Math.max(0,Number(document.getElementById("markup").value)||0);
+ localStorage.setItem("digi_demo_markup",markup);
+ renderProducts();
+ alert("Đã lưu cấu hình giá demo!");
+}
+function resetDemo(){
+ if(!confirm("Bạn có chắc muốn xóa dữ liệu demo đã lưu?"))return;
+ localStorage.removeItem("digi_demo_orders");
+ localStorage.removeItem("digi_demo_markup");
+ orders=initialOrders.map(o=>({...o}));
+ markup=2000;
+ document.getElementById("markup").value=markup;
+ saveOrders();
+ renderAll();
+ alert("Đã đặt lại dữ liệu demo.");
+}
+function renderAll(){
+ renderDashboard();
+ renderProducts();
+ renderOrders();
+ renderDelivery();
+}
+document.getElementById("markup").value=markup;
+renderAll();
+</script>
+</body>
+</html>
