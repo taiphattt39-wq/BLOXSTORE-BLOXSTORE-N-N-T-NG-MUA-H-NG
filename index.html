@@ -115,8 +115,36 @@ const sampleProducts=[
  {id:"p7",name:"Spotify Premium",category:"premium",price:67000,stock:7,icon:"🎧",desc:"Trải nghiệm nghe nhạc Premium"},
  {id:"p8",name:"Bút sinh viên",category:"other",price:10000,stock:0,icon:"🖊️",desc:"Sản phẩm theo danh mục Khác"}
 ];
-let products=loadProducts(),activeCategory="all",cart={};
-function loadProducts(){try{const x=JSON.parse(localStorage.getItem(STORAGE_KEY));return Array.isArray(x)?x:sampleProducts.map(p=>({...p}));}catch{return sampleProducts.map(p=>({...p}));}}
+let products=[],activeCategory="all",cart={};
+async function loadProducts(){
+ try{
+  const res=await fetch("./products.json");
+  if(!res.ok) throw new Error("Không tải được products.json");
+  const json=await res.json();
+  const data=Array.isArray(json)?json:
+   Array.isArray(json.data)?json.data:
+   Array.isArray(json.products)?json.products:
+   Array.isArray(json.data?.products)?json.data.products:[];
+
+  products=data.map((p,i)=>({
+   id:String(p.id??p.code??i),
+   name:p.name??p.title??"Sản phẩm",
+   category:(String(p.category??p.categoryName??"").toLowerCase().includes("discord")?"discord":
+    String(p.category??p.categoryName??"").toLowerCase().includes("game")?"game":
+    String(p.category??p.categoryName??"").toLowerCase().includes("card")||String(p.category??p.categoryName??"").toLowerCase().includes("thẻ")?"card":
+    String(p.category??p.categoryName??"").toLowerCase().includes("premium")||String(p.category??p.categoryName??"").toLowerCase().includes("app")?"premium":"other"),
+   price:Number(p.partnerPrice??p.partner_price??0)+2000,
+   stock:Number(p.availableStock??p.stock??p.quantity??0),
+   icon:"📦",
+   desc:p.description??p.desc??"Sản phẩm Digi Store"
+  }));
+
+  renderCategories();
+  renderProducts();
+ }catch(e){
+  document.getElementById("productGrid").innerHTML='<div class="empty">Không tải được danh sách sản phẩm. Hãy kiểm tra products.json.</div>';
+ }
+}
 function saveProducts(){localStorage.setItem(STORAGE_KEY,JSON.stringify(products));}
 function money(n){return new Intl.NumberFormat("vi-VN").format(Number(n)||0)+"đ";}
 function renderCategories(){document.getElementById("categories").innerHTML=categories.map(c=>`<button class="cat ${activeCategory===c.id?"active":""}" onclick="setCategory('${c.id}')">${c.name}</button>`).join("");}
@@ -151,4 +179,11 @@ function demoCheckout(){const ids=Object.keys(cart);if(!ids.length){alert("Giỏ
 function openAdmin(){document.getElementById("adminOverlay").classList.add("show");}
 function addProduct(){const name=document.getElementById("aName").value.trim(),price=Number(document.getElementById("aPrice").value),stock=Number(document.getElementById("aStock").value),category=document.getElementById("aCategory").value,icon=document.getElementById("aIcon").value.trim()||"✨";if(!name||!Number.isFinite(price)||price<0||!Number.isFinite(stock)||stock<0){alert("Vui lòng nhập tên, giá và tồn kho hợp lệ.");return;}products.push({id:"local-"+Date.now(),name,category,price,stock,icon,desc:"Sản phẩm do quản trị demo thêm"});saveProducts();renderProducts();["aName","aPrice","aStock","aIcon"].forEach(id=>document.getElementById(id).value="");alert("Đã thêm sản phẩm vào dữ liệu trình duyệt.");}
 function resetProducts(){if(!confirm("Khôi phục danh sách sản phẩm mẫu?"))return;products=sampleProducts.map(p=>({...p}));saveProducts();renderProducts();alert("Đã khôi phục dữ liệu mẫu.");}
-function closeModal(id){document.ge
+function closeModal(id){document.getElementById(id).classList.remove("show");}
+document.getElementById("year").textContent=new Date().getFullYear();
+renderCategories();
+updateCartCount();
+loadProducts();
+</script>
+</body>
+</html>
