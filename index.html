@@ -1,503 +1,154 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Digi Store - Sản phẩm Kỹ thuật số</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-
-        :root {
-            --xanh: #0088FE;
-            --vang: #FFD700;
-            --trang: #FFFFFF;
-            --den: #121212;
-            --discord: #5865F2;
-            --do: #e74c3c;
-            --xanh-la: #27ae60;
-        }
-
-        body {
-            background: linear-gradient(135deg, var(--xanh) 0%, #0066cc 100%);
-            min-height: 100vh;
-        }
-
-        header {
-            background: var(--den);
-            padding: 1rem 5%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
-
-        .logo {
-            color: var(--vang);
-            font-size: 1.6rem;
-            font-weight: bold;
-        }
-
-        .nav-buttons {
-            display: flex;
-            gap: 0.8rem;
-            align-items: center;
-        }
-
-        .btn {
-            padding: 0.6rem 1.2rem;
-            border-radius: 6px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: 0.3s;
-            border: none;
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .btn-login {
-            background: transparent;
-            color: var(--trang);
-            border: 2px solid var(--vang);
-        }
-
-        .btn-login:hover {
-            background: var(--vang);
-            color: var(--den);
-        }
-
-        .btn-register {
-            background: var(--vang);
-            color: var(--den);
-        }
-
-        .btn-register:hover {
-            background: #e6c200;
-        }
-
-        .btn-discord {
-            background: var(--discord);
-            color: var(--trang);
-        }
-
-        .btn-discord:hover {
-            background: #4752C4;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(88, 101, 242, 0.4);
-        }
-
-        .btn-discord svg {
-            width: 20px;
-            height: 20px;
-        }
-
-        .hero {
-            text-align: center;
-            padding: 4rem 5% 3rem;
-            color: var(--trang);
-        }
-
-        .hero h1 {
-            font-size: 2.2rem;
-            margin-bottom: 1rem;
-        }
-
-        .hero p {
-            font-size: 1.1rem;
-            opacity: 0.9;
-            max-width: 600px;
-            margin: 0 auto;
-        }
-
-        .products-section {
-            padding: 2rem 5% 5rem;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-
-        .section-title {
-            text-align: center;
-            color: var(--trang);
-            font-size: 1.8rem;
-            margin-bottom: 2.5rem;
-        }
-
-        .products-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 2rem;
-        }
-
-        .product-card {
-            background: var(--trang);
-            border-radius: 12px;
-            padding: 2rem;
-            text-align: center;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
-            transition: transform 0.3s;
-        }
-
-        .product-card:hover {
-            transform: translateY(-8px);
-        }
-
-        .product-icon {
-            font-size: 3rem;
-            margin-bottom: 1rem;
-        }
-
-        .product-card h3 {
-            color: var(--den);
-            font-size: 1.3rem;
-            margin-bottom: 0.5rem;
-        }
-
-        .product-desc {
-            color: #666;
-            font-size: 0.95rem;
-            margin-bottom: 1rem;
-        }
-
-        .product-price {
-            color: var(--xanh);
-            font-size: 1.5rem;
-            font-weight: bold;
-            margin-bottom: 1.5rem;
-        }
-
-        .buy-btn {
-            background: var(--vang);
-            color: var(--den);
-            border: none;
-            padding: 0.8rem 2rem;
-            font-size: 1rem;
-            font-weight: bold;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-
-        .buy-btn:hover {
-            background: #e6c200;
-            transform: scale(1.05);
-        }
-
-        .modal {
-            display: none;
-            position: fixed;
-            z-index: 200;
-            left: 0;
-            top: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.6);
-            align-items: center;
-            justify-content: center;
-        }
-
-        .modal.active {
-            display: flex;
-        }
-
-        .modal-box {
-            background: var(--trang);
-            padding: 2.5rem;
-            border-radius: 12px;
-            width: 90%;
-            max-width: 420px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-            position: relative;
-        }
-
-        .modal-close {
-            position: absolute;
-            top: 1rem;
-            right: 1.2rem;
-            font-size: 1.5rem;
-            cursor: pointer;
-            color: #888;
-        }
-
-        .modal-close:hover {
-            color: var(--den);
-        }
-
-        .modal-box h2 {
-            text-align: center;
-            color: var(--den);
-            margin-bottom: 1.8rem;
-            font-size: 1.5rem;
-        }
-
-        .input-group {
-            margin-bottom: 1.2rem;
-        }
-
-        .input-group label {
-            display: block;
-            color: #444;
-            margin-bottom: 0.5rem;
-            font-weight: 500;
-        }
-
-        .input-group input {
-            width: 100%;
-            padding: 0.85rem;
-            border: 2px solid #ddd;
-            border-radius: 8px;
-            font-size: 1rem;
-        }
-
-        .input-group input:focus {
-            outline: none;
-            border-color: var(--xanh);
-        }
-
-        .submit-btn {
-            width: 100%;
-            background: var(--vang);
-            color: var(--den);
-            border: none;
-            padding: 0.9rem;
-            font-size: 1rem;
-            font-weight: bold;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: 0.3s;
-        }
-
-        .submit-btn:hover {
-            background: #e6c200;
-        }
-
-        .divider {
-            text-align: center;
-            margin: 1.5rem 0;
-            color: #888;
-            position: relative;
-        }
-
-        .divider::before, .divider::after {
-            content: '';
-            position: absolute;
-            top: 50%;
-            width: 40%;
-            height: 1px;
-            background: #ddd;
-        }
-
-        .divider::before { left: 0; }
-        .divider::after { right: 0; }
-
-        .discord-full {
-            width: 100%;
-            justify-content: center;
-            padding: 0.85rem;
-            font-size: 1rem;
-        }
-
-        .switch-modal {
-            text-align: center;
-            margin-top: 1.2rem;
-            font-size: 0.95rem;
-        }
-
-        .switch-modal a {
-            color: var(--xanh);
-            text-decoration: none;
-            font-weight: 500;
-        }
-
-        .message-box {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            z-index: 9999;
-            padding: 1rem 1.5rem;
-            border-radius: 8px;
-            color: white;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-            display: none;
-        }
-
-        .message-box.success { background: var(--xanh-la); }
-        .message-box.error { background: var(--do); }
-
-        footer {
-            background: var(--den);
-            color: var(--trang);
-            text-align: center;
-            padding: 2rem;
-            margin-top: 2rem;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f6f7ff">
+<title>Digi Store | Cửa hàng số</title>
+<style>
+:root{--ink:#20243a;--muted:#737b94;--primary:#6255d9;--primary2:#8c7cf4;--line:#e8eaf4;--bg:#f7f8fd;--white:#fff;--green:#159b69;--shadow:0 8px 28px rgba(50,55,110,.08)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer;border:0}.wrap{width:min(1180px,calc(100% - 32px));margin:auto}
+.topbar{height:72px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.nav{height:100%;display:flex;align-items:center;gap:26px}.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px;letter-spacing:-.7px;color:var(--primary);white-space:nowrap}.brand-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#6d63ed,#a99bff);display:grid;place-items:center;color:#fff;font-size:21px;box-shadow:0 5px 13px #796bea44}
+.navlinks{display:flex;gap:22px;margin-left:auto}.navlinks a{color:#545b73;text-decoration:none;font-size:14px;font-weight:650}.navlinks a:hover{color:var(--primary)}
+.nav-actions{display:flex;gap:9px;align-items:center}.btn{padding:11px 16px;border-radius:11px;background:var(--primary);color:#fff;font-weight:750;box-shadow:0 5px 13px #6255d933}.btn:hover{filter:brightness(1.06);transform:translateY(-1px)}.btn-light{background:#f0efff;color:var(--primary);box-shadow:none}.iconbtn{background:#f4f5fb;color:#424967;border-radius:11px;padding:10px 12px;font-weight:750}
+.hero{margin:25px auto 22px;min-height:285px;border-radius:24px;overflow:hidden;position:relative;background:linear-gradient(110deg,#e8edff 0%,#f3f0ff 52%,#dce9ff 100%);border:1px solid #e0e4fb;display:flex;align-items:center;padding:42px}
+.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;pointer-events:none}.hero:before{width:420px;height:420px;right:70px;top:-180px;border:1px solid #fff9;box-shadow:0 0 0 28px #ffffff25,0 0 0 58px #ffffff20}.hero:after{width:330px;height:150px;right:5%;bottom:-95px;background:linear-gradient(90deg,#a9b8ff66,#c6a8ff66);filter:blur(2px)}
+.hero-copy{position:relative;z-index:2;max-width:560px}.eyebrow{display:inline-flex;gap:7px;align-items:center;background:#fff9;border:1px solid #fff;padding:7px 12px;border-radius:30px;color:#6358bd;font-size:12px;font-weight:800;letter-spacing:.5px}.hero h1{font-size:clamp(34px,5vw,54px);line-height:1.06;letter-spacing:-1.8px;margin:16px 0 12px}.hero h1 span{color:var(--primary)}.hero p{color:#626b87;line-height:1.7;margin:0 0 22px;max-width:470px}.hero-art{position:absolute;right:7%;bottom:0;width:340px;height:255px;display:grid;place-items:center;z-index:1}.orb{position:absolute;width:235px;height:90px;border-radius:50%;bottom:17px;background:linear-gradient(135deg,#fff,#b9c5ff);box-shadow:0 18px 35px #6676c533;transform:rotate(-8deg)}.gift{position:relative;width:145px;height:125px;border-radius:18px;background:linear-gradient(135deg,#9b8aff,#5546d5);box-shadow:0 22px 35px #6355c955;transform:rotate(-7deg);z-index:2}.gift:before{content:"";position:absolute;left:59px;top:0;width:27px;height:125px;background:linear-gradient(90deg,#bfe2ff,#fff,#8ec3ff)}.gift:after{content:"";position:absolute;left:47px;top:-24px;width:50px;height:34px;border:10px solid #8bc8ff;border-radius:50% 50% 8px 50%;transform:rotate(-20deg);box-shadow:34px 5px 0 -2px #a8d5ff}.float-tile{position:absolute;width:76px;height:76px;border-radius:20px;background:#fff;box-shadow:0 12px 25px #6974b52b;display:grid;place-items:center;font-size:34px;z-index:3}.tile1{top:12px;left:4px;transform:rotate(-12deg)}.tile2{right:0;top:38px;transform:rotate(10deg)}.tile3{left:0;bottom:55px;transform:rotate(9deg)}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:15px;margin:30px 0 15px}.section-head h2{font-size:23px;margin:0;letter-spacing:-.5px}.section-head p{margin:5px 0 0;color:var(--muted);font-size:13px}
+.catalog-tools{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:15px}.categories{display:flex;gap:8px;overflow:auto;padding:2px 0 8px}.cat{white-space:nowrap;border:1px solid var(--line);background:#fff;color:#59617a;padding:10px 14px;border-radius:30px;font-weight:700;font-size:13px}.cat.active{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 5px 14px #6255d933}.search{position:relative;min-width:230px}.search input{width:100%;padding:12px 14px 12px 40px;border:1px solid var(--line);border-radius:12px;background:#fff;outline:none}.search input:focus{border-color:#a59cf2;box-shadow:0 0 0 3px #7567e51a}.search span{position:absolute;left:14px;top:10px;color:#9098ad}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.product{background:#fff;border:1px solid var(--line);border-radius:17px;overflow:hidden;transition:.2s;box-shadow:0 3px 12px #27346b08}.product:hover{transform:translateY(-3px);box-shadow:var(--shadow)}.product-art{height:145px;display:grid;place-items:center;position:relative;background:linear-gradient(135deg,#edf1ff,#f4edff);overflow:hidden}.product-art:before{content:"";position:absolute;width:145px;height:145px;border-radius:50%;background:#fff9;right:-35px;top:-60px}.product-icon{width:82px;height:82px;border-radius:23px;display:grid;place-items:center;font-size:43px;background:#fff;box-shadow:0 12px 25px #6572b522;z-index:1}.product-body{padding:15px}.tag{display:inline-block;font-size:10px;font-weight:800;color:#665bd0;background:#f0efff;border-radius:20px;padding:5px 8px}.product h3{font-size:15px;margin:10px 0 5px}.desc{font-size:12px;color:var(--muted);min-height:32px;line-height:1.45}.price-row{display:flex;align-items:baseline;gap:6px;margin:12px 0 5px}.price{font-size:20px;font-weight:900;color:var(--primary)}.stock{font-size:11px;color:var(--green);font-weight:700}.stock.out{color:#d05c6b}.add{width:100%;margin-top:12px;padding:10px;border-radius:10px;background:#f0efff;color:var(--primary);font-weight:800}.add:hover{background:var(--primary);color:#fff}.empty{grid-column:1/-1;text-align:center;padding:45px;color:var(--muted);background:#fff;border:1px dashed #d9dced;border-radius:16px}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:34px 0}.feature{background:#fff;border:1px solid var(--line);border-radius:15px;padding:18px;display:flex;gap:13px}.feature-icon{width:43px;height:43px;flex:none;border-radius:13px;background:#f0efff;display:grid;place-items:center;font-size:21px}.feature h3{font-size:14px;margin:2px 0 5px}.feature p{font-size:12px;line-height:1.5;color:var(--muted);margin:0}
+.footer{margin-top:40px;background:#fff;border-top:1px solid var(--line);padding:27px 0;color:var(--muted);font-size:12px}.footer-inner{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}.footer strong{color:var(--primary)}
+.overlay{position:fixed;inset:0;background:#16182b66;z-index:50;display:none;align-items:center;justify-content:center;padding:16px}.overlay.show{display:flex}.modal{width:min(520px,100%);max-height:85vh;overflow:auto;background:#fff;border-radius:18px;padding:22px;box-shadow:0 25px 70px #16182b44}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.modal-head h2{font-size:20px;margin:0}.close{background:#f0f1f7;color:#555d74;border-radius:9px;padding:8px 11px}.cart-line{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}.cart-line small{display:block;color:var(--muted);margin-top:4px}.qty{display:flex;align-items:center;gap:7px}.qty button{background:#f0efff;color:var(--primary);border-radius:7px;padding:5px 9px}.total{display:flex;justify-content:space-between;font-weight:900;font-size:17px;margin:18px 0}.hint{font-size:12px;line-height:1.6;color:#8a6a2b;background:#fff8e8;border:1px solid #f3e2b7;padding:11px;border-radius:10px}
+.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.admin-grid label{font-size:12px;color:var(--muted)}.admin-grid input,.admin-grid select{width:100%;margin-top:5px;padding:10px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}.admin-grid .wide{grid-column:1/-1}
+@media(max-width:900px){.grid{grid-template-columns:repeat(3,1fr)}.hero-art{right:1%;opacity:.8}.navlinks{display:none}}
+@media(max-width:650px){.wrap{width:min(100% - 24px,1180px)}.topbar{height:62px}.brand{font-size:19px}.nav{gap:10px}.nav-actions .btn-light{display:none}.hero{padding:27px 22px;min-height:270px}.hero-copy{max-width:100%}.hero p{max-width:330px}.hero-art{right:-75px;bottom:-12px;transform:scale(.72);transform-origin:bottom right;opacity:.27}.catalog-tools{display:block}.search{margin-top:8px;width:100%}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.product-art{height:115px}.product-icon{width:68px;height:68px;font-size:35px}.product-body{padding:12px}.product h3{font-size:13px}.price{font-size:17px}.features{grid-template-columns:1fr}.section-head h2{font-size:20px}}
+</style>
 </head>
 <body>
-
-    <!-- ===== THÔNG BÁO ===== -->
-    <div id="messageBox" class="message-box"></div>
-
-    <!-- ===== HEADER ===== -->
-    <header>
-        <div class="logo">🛒 Digi Store</div>
-        <div class="nav-buttons" id="navButtons">
-            <a href="#" class="btn btn-login" onclick="openModal('login')">Đăng Nhập</a>
-            <a href="#" class="btn btn-register" onclick="openModal('register')">Đăng Ký</a>
-        </div>
-    </header>
-
-    <!-- ===== HERO ===== -->
-    <section class="hero">
-        <h1>Chào Mừng Đến Với Digi Store 🎉</h1>
-        <p>Nền tảng cung cấp sản phẩm kỹ thuật số uy tín, nhanh chóng & an toàn</p>
-    </section>
-
-    <!-- ===== SẢN PHẨM ===== -->
-    <section class="products-section">
-        <h2 class="section-title">📦 Sản Phẩm Nổi Bật</h2>
-        <div class="products-grid">
-            <div class="product-card">
-                <div class="product-icon">👑</div>
-                <h3>Tài khoản Premium</h3>
-                <p class="product-desc">Sử dụng 1 tháng, đầy đủ tính năng</p>
-                <p class="product-price">50.000 ₫</p>
-                <button class="buy-btn">Mua Ngay</button>
-            </div>
-            <div class="product-card">
-                <div class="product-icon">🔑</div>
-                <h3>Key Phần mềm</h3>
-                <p class="product-desc">Bản quyền vĩnh viễn, 1 thiết bị</p>
-                <p class="product-price">120.000 ₫</p>
-                <button class="buy-btn">Mua Ngay</button>
-            </div>
-            <div class="product-card">
-                <div class="product-icon">⭐</div>
-                <h3>Gói Dịch vụ VIP</h3>
-                <p class="product-desc">Hỗ trợ ưu tiên 24/7</p>
-                <p class="product-price">250.000 ₫</p>
-                <button class="buy-btn">Mua Ngay</button>
-            </div>
-        </div>
-    </section>
-
-    <!-- ===== MODAL ĐĂNG NHẬP ===== -->
-    <div id="loginModal" class="modal" onclick="closeModalOnBg(event)">
-        <div class="modal-box" onclick="event.stopPropagation()">
-            <span class="modal-close" onclick="closeModal()">&times;</span>
-            <h2>🔐 Đăng Nhập</h2>
-            
-            <form onsubmit="handleLogin(event)">
-                <div class="input-group">
-                    <label>Email</label>
-                    <input type="email" id="loginEmail" required>
-                </div>
-                <div class="input-group">
-                    <label>Mật khẩu</label>
-                    <input type="password" id="loginPassword" required>
-                </div>
-                <button type="submit" class="submit-btn">Đăng Nhập</button>
-            </form>
-
-            <div class="divider">hoặc</div>
-
-            <a href="/dang-nhap-discord" class="btn btn-discord discord-full">
-                <svg viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.1 10.1 0 0 0 .372-.298.074.074 0 0 1 .077-.01c3.928 1.193 8.18 1.193 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.298a.077.077 0 0 1-.006.127 12.296 12.296 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.082.082 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/>
-                </svg>
-                Đăng nhập với Discord
-            </a>
-
-            <div class="switch-modal">
-                Chưa có tài khoản? <a href="#" onclick="switchModal('register')">Đăng ký ngay</a>
-            </div>
-        </div>
+<header class="topbar">
+  <div class="wrap nav">
+    <a class="brand" href="#" style="text-decoration:none"><span class="brand-mark">✦</span>DIGI STORE</a>
+    <nav class="navlinks"><a href="#home">Trang chủ</a><a href="#catalog">Sản phẩm</a><a href="#benefits">Cam kết</a></nav>
+    <div class="nav-actions">
+      <button class="btn btn-light" onclick="openAdmin()">Quản trị demo</button>
+      <button class="btn" onclick="openCart()">Giỏ hàng <span id="cartCount">0</span></button>
     </div>
+  </div>
+</header>
 
-    <!-- ===== MODAL ĐĂNG KÝ ===== -->
-    <div id="registerModal" class="modal" onclick="closeModalOnBg(event)">
-        <div class="modal-box" onclick="event.stopPropagation()">
-            <span class="modal-close" onclick="closeModal()">&times;</span>
-            <h2>📝 Đăng Ký Tài Khoản</h2>
-            
-            <form onsubmit="handleRegister(event)">
-                <div class="input-group">
-                    <label>Họ tên</label>
-                    <input type="text" id="regName" required>
-                </div>
-                <div class="input-group">
-                    <label>Email</label>
-                    <input type="email" id="regEmail" required>
-                </div>
-                <div class="input-group">
-                    <label>Mật khẩu</label>
-                    <input type="password" id="regPassword" required>
-                </div>
-                <div class="input-group">
-                    <label>Xác nhận mật khẩu</label>
-                    <input type="password" id="regPassword2" required>
-                </div>
-                <button type="submit" class="submit-btn">Đăng Ký</button>
-            </form>
-
-            <div class="switch-modal">
-                Đã có tài khoản? <a href="#" onclick="switchModal('login')">Đăng nhập</a>
-            </div>
-        </div>
+<main class="wrap">
+  <section class="hero" id="home">
+    <div class="hero-copy">
+      <span class="eyebrow">✦ DIGITAL PRODUCTS STORE</span>
+      <h1>Cửa hàng số<br><span>Digi Store</span></h1>
+      <p>Mua sắm sản phẩm số và dịch vụ tiện lợi. Danh mục rõ ràng, giá minh bạch, hỗ trợ khách hàng tận tâm.</p>
+      <button class="btn" onclick="document.querySelector('#catalog').scrollIntoView({behavior:'smooth'})">Khám phá sản phẩm →</button>
     </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="orb"></div><div class="float-tile tile1">🎮</div><div class="float-tile tile2">♛</div><div class="float-tile tile3">💬</div><div class="gift"></div>
+    </div>
+  </section>
 
-    <!-- ===== FOOTER ===== -->
-    <footer>
-        <p>© 2026 Digi Store — Tất cả quyền được bảo lưu</p>
-    </footer>
+  <section id="catalog">
+    <div class="section-head">
+      <div><h2>Khám phá sản phẩm</h2><p>Lựa chọn dịch vụ phù hợp với nhu cầu của bạn</p></div>
+      <span class="tag">CỬA HÀNG DIGI STORE</span>
+    </div>
+    <div class="catalog-tools">
+      <div class="categories" id="categories"></div>
+      <div class="search"><span>⌕</span><input id="search" type="search" placeholder="Tìm kiếm sản phẩm..." oninput="renderProducts()"></div>
+    </div>
+    <div class="grid" id="productGrid"></div>
+  </section>
 
-    <!-- ===== JAVASCRIPT ===== -->
-    <script>
-        // ===== DANH SÁCH TÀI KHOẢN =====
-        let users = [
-            { email: "admin@digistore.vn", password: "06012013", role: "admin", name: "Quản Trị Viên" }
-        ];
+  <section class="features" id="benefits">
+    <article class="feature"><div class="feature-icon">🛡️</div><div><h3>Thông tin minh bạch</h3><p>Hiển thị giá và tình trạng sản phẩm rõ ràng trước khi khách lựa chọn.</p></div></article>
+    <article class="feature"><div class="feature-icon">⚡</div><div><h3>Hỗ trợ nhanh chóng</h3><p>Kênh hỗ trợ dành cho khách hàng khi cần giải đáp về sản phẩm.</p></div></article>
+    <article class="feature"><div class="feature-icon">💜</div><div><h3>Trải nghiệm dễ dùng</h3><p>Giao diện tương thích điện thoại, máy tính bảng và máy tính.</p></div></article>
+  </section>
+</main>
 
-        // ===== HIỂN THỊ THÔNG BÁO =====
-        function showMessage(text, type='success') {
-            const msg = document.getElementById('messageBox');
-            msg.textContent = text;
-            msg.className = `message-box ${type}`;
-            msg.style.display = 'block';
-            setTimeout(() => msg.style.display = 'none', 3000);
-        }
+<footer class="footer"><div class="wrap footer-inner"><div><strong>DIGI STORE</strong><br>Uy tín tạo nên thương hiệu.</div><div>Trang chủ　·　Sản phẩm　·　Hỗ trợ</div><div>© <span id="year"></span> Digi Store. Demo storefront.</div></div></footer>
 
-        // ===== MỞ MODAL =====
-        function openModal(type) {
-            closeModal();
-            if (type === 'login') {
-                document.getElementById('loginModal').classList.add('active');
-            } else {
-                document.getElementById('registerModal').classList.add('active');
-            }
-        }
+<div class="overlay" id="cartOverlay" onclick="if(event.target===this)closeModal('cartOverlay')">
+  <div class="modal"><div class="modal-head"><h2>Giỏ hàng</h2><button class="close" onclick="closeModal('cartOverlay')">Đóng</button></div>
+    <div id="cartLines"></div><div class="total"><span>Tổng cộng</span><span id="cartTotal">0đ</span></div>
+    <div class="hint">Đây là giỏ hàng mô phỏng trên trình duyệt. Chưa kết nối thanh toán, chưa tạo đơn Vibe Store và không trừ ví CTV.</div>
+    <button class="btn" style="width:100%;margin-top:14px" onclick="demoCheckout()">Tạo hóa đơn demo</button>
+  </div>
+</div>
+<div class="overlay" id="adminOverlay" onclick="if(event.target===this)closeModal('adminOverlay')">
+  <div class="modal"><div class="modal-head"><h2>Quản trị sản phẩm (demo)</h2><button class="close" onclick="closeModal('adminOverlay')">Đóng</button></div>
+    <p class="hint">Chế độ quản trị demo chỉ lưu thay đổi trong trình duyệt hiện tại. Không có đăng nhập hay phân quyền bảo mật; không dùng làm trang admin thật.</p>
+    <div class="admin-grid">
+      <label class="wide">Tên sản phẩm<input id="aName" placeholder="Ví dụ: CapCut Pro"></label>
+      <label>Danh mục<select id="aCategory"><option value="discord">Discord</option><option value="game">Nạp game</option><option value="card">Thẻ cào</option><option value="premium">App Premium</option><option value="other">Khác</option></select></label>
+      <label>Giá bán (VND)<input id="aPrice" type="number" min="0" placeholder="10000"></label>
+      <label>Tồn kho<input id="aStock" type="number" min="0" placeholder="0"></label>
+      <label>Biểu tượng<input id="aIcon" maxlength="4" placeholder="✨"></label>
+    </div>
+    <button class="btn" style="width:100%;margin-top:14px" onclick="addProduct()">Thêm sản phẩm demo</button>
+    <button class="btn btn-light" style="width:100%;margin-top:8px" onclick="resetProducts()">Khôi phục dữ liệu mẫu</button>
+  </div>
+</div>
 
-        // ===== ĐÓNG MODAL =====
-        function closeModal() {
-            document.getElementById('loginModal').classList.remove('active');
-            document.getElementById('registerModal').classList.remove('active');
-        }
-
-        function closeModalOnBg(event) {
-            if (event.target.classList.contains('modal')) closeModal();
-        }
-
-        // ===== CHUYỂN MODAL ĐĂNG NHẬP/ĐĂNG KÝ =====
-        function switchModal(type) {
-            event.preventDefault();
-            closeModal();
-            setTimeout(()
-        
+<script>
+const STORAGE_KEY="digi_store_products_v1";
+const categories=[
+  {id:"all",name:"Tất cả"},
+  {id:"discord",name:"Discord"},
+  {id:"game",name:"Nạp game"},
+  {id:"card",name:"Thẻ cào"},
+  {id:"premium",name:"App Premium"},
+  {id:"other",name:"Khác"}
+];
+const sampleProducts=[
+ {id:"p1",name:"Discord Nitro",category:"discord",price:79000,stock:12,icon:"💬",desc:"Dịch vụ Discord cao cấp"},
+ {id:"p2",name:"Server Boost",category:"discord",price:25000,stock:8,icon:"🚀",desc:"Gói tăng cường máy chủ Discord"},
+ {id:"p3",name:"Steam Wallet",category:"game",price:120000,stock:5,icon:"🎮",desc:"Nạp ví và mua nội dung Steam"},
+ {id:"p4",name:"Google Play Gift Card",category:"game",price:100000,stock:10,icon:"▶️",desc:"Thẻ quà tặng Google Play"},
+ {id:"p5",name:"Thẻ cào Viettel",category:"card",price:50000,stock:0,icon:"🎟️",desc:"Mệnh giá thẻ cào điện thoại"},
+ {id:"p6",name:"CapCut Pro",category:"premium",price:10000,stock:15,icon:"✂️",desc:"Gói dịch vụ chỉnh sửa video"},
+ {id:"p7",name:"Spotify Premium",category:"premium",price:67000,stock:7,icon:"🎧",desc:"Trải nghiệm nghe nhạc Premium"},
+ {id:"p8",name:"Bút sinh viên",category:"other",price:10000,stock:0,icon:"🖊️",desc:"Sản phẩm theo danh mục Khác"}
+];
+let products=loadProducts(),activeCategory="all",cart={};
+function loadProducts(){try{const x=JSON.parse(localStorage.getItem(STORAGE_KEY));return Array.isArray(x)?x:sampleProducts.map(p=>({...p}));}catch{return sampleProducts.map(p=>({...p}));}}
+function saveProducts(){localStorage.setItem(STORAGE_KEY,JSON.stringify(products));}
+function money(n){return new Intl.NumberFormat("vi-VN").format(Number(n)||0)+"đ";}
+function renderCategories(){document.getElementById("categories").innerHTML=categories.map(c=>`<button class="cat ${activeCategory===c.id?"active":""}" onclick="setCategory('${c.id}')">${c.name}</button>`).join("");}
+function setCategory(id){activeCategory=id;renderCategories();renderProducts();}
+function renderProducts(){
+ const q=document.getElementById("search").value.trim().toLocaleLowerCase("vi");
+ let list=products.filter(p=>(activeCategory==="all"||p.category===activeCategory)&&p.name.toLocaleLowerCase("vi").includes(q));
+ const grid=document.getElementById("productGrid");
+ if(!list.length){grid.innerHTML='<div class="empty">Không tìm thấy sản phẩm phù hợp.</div>';return;}
+ grid.innerHTML=list.map(p=>`<article class="product">
+   <div class="product-art"><div class="product-icon">${escapeHTML(p.icon||"✨")}</div></div>
+   <div class="product-body"><span class="tag">${categoryName(p.category)}</span>
+   <h3>${escapeHTML(p.name)}</h3><div class="desc">${escapeHTML(p.desc||"Sản phẩm số Digi Store")}</div>
+   <div class="price-row"><span class="price">${money(p.price)}</span></div>
+   <div class="stock ${Number(p.stock)<=0?"out":""}">${Number(p.stock)>0?"● Còn hàng":"● Tạm hết hàng"}</div>
+   <button class="add" ${Number(p.stock)<=0?"disabled":""} onclick="addToCart('${p.id}')">${Number(p.stock)>0?"＋ Thêm vào giỏ":"Hết hàng"}</button></div></article>`).join("");
+}
+function categoryName(id){return categories.find(c=>c.id===id)?.name||"Khác";}
+function escapeHTML(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function addToCart(id){const p=products.find(x=>x.id===id);if(!p||p.stock<=0)return;const count=cart[id]||0;if(count>=p.stock){alert("Số lượng vượt tồn kho demo.");return;}cart[id]=count+1;updateCartCount();}
+function updateCartCount(){document.getElementById("cartCount").textContent=Object.values(cart).reduce((a,b)=>a+b,0);}
+function openCart(){renderCart();document.getElementById("cartOverlay").classList.add("show");}
+function renderCart(){
+ const lines=document.getElementById("cartLines"),ids=Object.keys(cart).filter(id=>cart[id]>0);
+ if(!ids.length){lines.innerHTML='<div class="empty">Giỏ hàng đang trống.</div>';document.getElementById("cartTotal").textContent=money(0);return;}
+ let total=0;
+ lines.innerHTML=ids.map(id=>{const p=products.find(x=>x.id===id);if(!p)return"";total+=p.price*cart[id];return `<div class="cart-line"><div><strong>${escapeHTML(p.name)}</strong><small>${money(p.price)} × ${cart[id]}</small></div><div class="qty"><button onclick="changeQty('${id}',-1)">−</button><b>${cart[id]}</b><button onclick="changeQty('${id}',1)">+</button></div></div>`;}).join("");
+ document.getElementById("cartTotal").textContent=money(total);
+}
+function changeQty(id,d){const p=products.find(x=>x.id===id);cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];else if(p&&cart[id]>p.stock)cart[id]=p.stock;updateCartCount();renderCart();}
+function demoCheckout(){const ids=Object.keys(cart);if(!ids.length){alert("Giỏ hàng đang trống.");return;}let total=0;const details=ids.map(id=>{const p=products.find(x=>x.id===id);total+=p.price*cart[id];return `${p.name} × ${cart[id]} — ${money(p.price*cart[id])}`;}).join("\n");const code="DG-DEMO-"+Date.now().toString().slice(-6);alert("HÓA ĐƠN MÔ PHỎNG\n"+code+"\n\n"+details+"\n\nTổng: "+money(total)+"\n\nĐây không phải đơn hàng thật. Không có thanh toán hoặc trừ ví.");cart={};updateCartCount();renderCart();closeModal("cartOverlay");}
+function openAdmin(){document.getElementById("adminOverlay").classList.add("show");}
+function addProduct(){const name=document.getElementById("aName").value.trim(),price=Number(document.getElementById("aPrice").value),stock=Number(document.getElementById("aStock").value),category=document.getElementById("aCategory").value,icon=document.getElementById("aIcon").value.trim()||"✨";if(!name||!Number.isFinite(price)||price<0||!Number.isFinite(stock)||stock<0){alert("Vui lòng nhập tên, giá và tồn kho hợp lệ.");return;}products.push({id:"local-"+Date.now(),name,category,price,stock,icon,desc:"Sản phẩm do quản trị demo thêm"});saveProducts();renderProducts();["aName","aPrice","aStock","aIcon"].forEach(id=>document.getElementById(id).value="");alert("Đã thêm sản phẩm vào dữ liệu trình duyệt.");}
+function resetProducts(){if(!confirm("Khôi phục danh sách sản phẩm mẫu?"))return;products=sampleProducts.map(p=>({...p}));saveProducts();renderProducts();alert("Đã khôi phục dữ liệu mẫu.");}
+function closeModal(id){document.ge
