@@ -1,0 +1,85 @@
+
+name: Sync VibeStore Products
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/15 * * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Sync VibeStore catalog
+        env:
+          VIBE_PARTNER_ID: ${{ secrets.VIBE_PARTNER_ID }}
+          VIBE_PARTNER_KEY: ${{ secrets.VIBE_PARTNER_KEY }}
+        run: |
+          python - <<'PY'
+          import os, json, time, hmac, hashlib, urllib.request
+
+          partner_id = os.environ["VIBE_PARTNER_ID"]
+          partner_key = os.environ["VIBE_PARTNER_KEY"]
+
+          path = "/products"
+          url = "https://vibestore.vn/api/v1/shop/products?apiSupported=true"
+          timestamp = str(int(time.time()))
+          body_hash = hashlib.sha256(b"").hexdigest()
+
+          message = f"GET\n{path}\n{timestamp}\n{body_hash}".encode()
+          signature = hmac.new(
+              partner_key.encode(),
+              message,
+              hashlib.sha256
+          ).hexdigest()
+
+          request = urllib.request.Request(url, headers={
+              "X-Partner-Id": partner_id,
+              "X-Timestamp": timestamp,
+              "X-Sign": signature,
+              "X-Sign-Version": "2",
+              "Accept": "application/json"
+          })
+
+          with urllib.request.urlopen(request, timeout=30) as response:
+              result = json.loads(response.read().decode())
+
+          products = result.get("data")
+          if not isinstance(products, list):
+              raise RuntimeError("API không trả về danh sách sản phẩm")
+
+          output = {
+              "data": products,
+              "syncedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+          }
+
+          with open("products.json", "w", encoding="utf-8") as f:
+              json.dump(output, f, ensure_ascii=False, indent=2)
+
+          print("Đã đồng bộ", len(products), "sản phẩm")
+          PY
+
+      - name: Commit products.json
+        run: |
+          git config user.name "Digi Store Bot"
+          git config user.email "actions@github.com"
+          git add products.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Sync VibeStore products"
+            git push
+          else
+            echo "Không có thay đổi"
+          fi
+          
