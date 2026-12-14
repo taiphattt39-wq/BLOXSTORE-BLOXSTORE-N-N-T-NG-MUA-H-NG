@@ -22,11 +22,18 @@ button{background:#6355d9;color:white;border:0;cursor:pointer}
 .card h3{margin:0 0 12px;font-size:17px}
 .price{font-size:20px;color:#654fe0;font-weight:bold;margin:12px 0}
 .meta{font-size:13px;color:#777;line-height:1.7}
+.buy{
+ width:100%;margin-top:15px;background:#6355d9;
+ color:white;border:0;border-radius:10px;
+ padding:12px;font-weight:bold;cursor:pointer
+}
+.buy:disabled{background:#aaa;cursor:not-allowed}
 .empty{background:white;padding:30px;text-align:center;border-radius:14px;color:#777}
 footer{text-align:center;padding:30px;color:#888;font-size:13px}
 </style>
 </head>
 <body>
+
 <header>
 <h1>DIGI STORE</h1>
 <p>Danh sách sản phẩm kỹ thuật số</p>
@@ -61,7 +68,6 @@ function money(value){
 }
 
 function getItems(data){
-  // Chấp nhận một số cấu trúc API phổ biến
   if(Array.isArray(data)) return data;
   if(Array.isArray(data.products)) return data.products;
   if(Array.isArray(data.data)) return data.data;
@@ -94,12 +100,15 @@ function render(){
     return;
   }
 
-  productsBox.innerHTML = filtered.map(p => {
+  productsBox.innerHTML = filtered.map((p,index) => {
     const name = p.name || p.title || "Sản phẩm chưa có tên";
     const id = p.id || p.code || "N/A";
     const price = getPrice(p);
     const stock = p.stock ?? p.quantity ?? "Chưa rõ";
     const cat = p.category || p.categoryName || "Khác";
+
+    // Chỉ cho mua khi có mã sản phẩm và giá hợp lệ
+    const canBuy = id !== "N/A" && price > 0;
 
     return `
       <article class="card">
@@ -110,8 +119,42 @@ function render(){
           Danh mục: ${escapeHTML(cat)}<br>
           Tồn kho: ${escapeHTML(stock)}
         </div>
+        <button class="buy"
+          ${canBuy ? `onclick="buyProduct(${index})"` : "disabled"}>
+          ${canBuy ? "Mua ngay" : "Chưa thể mua"}
+        </button>
       </article>`;
   }).join("");
+
+  // Lưu danh sách đang hiển thị để nút mua nhận đúng sản phẩm
+  window.currentProducts = filtered;
+}
+
+function buyProduct(index){
+  const p = window.currentProducts?.[index];
+
+  if(!p) {
+    alert("Không tìm thấy sản phẩm.");
+    return;
+  }
+
+  const id = p.id ?? p.code;
+
+  if(id === undefined || id === null || String(id).trim() === ""){
+    alert("Sản phẩm chưa có mã hợp lệ.");
+    return;
+  }
+
+  const name = p.name || p.title || "";
+  const price = getPrice(p);
+
+  const params = new URLSearchParams({
+    productId: String(id),
+    productName: String(name),
+    price: String(price)
+  });
+
+  location.href = "checkout.html?" + params.toString();
 }
 
 function escapeHTML(value){
