@@ -33,6 +33,7 @@ button,input,select{font:inherit}button{cursor:pointer;border:0}.wrap{width:min(
     <a class="brand" href="#" style="text-decoration:none"><span class="brand-mark">✦</span>DIGI STORE</a>
     <nav class="navlinks"><a href="#home">Trang chủ</a><a href="#catalog">Sản phẩm</a><a href="#benefits">Cam kết</a></nav>
     <div class="nav-actions">
+      <button class="btn btn-light" id="discordLoginBtn" onclick="loginDiscord()">Đăng nhập Discord</button>
       <button class="btn btn-light" onclick="openAdmin()">Quản trị demo</button>
       <button class="btn" onclick="openCart()">Giỏ hàng <span id="cartCount">0</span></button>
     </div>
@@ -76,25 +77,21 @@ button,input,select{font:inherit}button{cursor:pointer;border:0}.wrap{width:min(
 <div class="overlay" id="cartOverlay" onclick="if(event.target===this)closeModal('cartOverlay')">
   <div class="modal"><div class="modal-head"><h2>Giỏ hàng</h2><button class="close" onclick="closeModal('cartOverlay')">Đóng</button></div>
     <div id="cartLines"></div><div class="total"><span>Tổng cộng</span><span id="cartTotal">0đ</span></div>
-    <div class="hint">Đây là giỏ hàng mô phỏng trên trình duyệt. Chưa kết nối thanh toán, chưa tạo đơn Vibe Store và không trừ ví CTV.</div>
-    <button class="btn" style="width:100%;margin-top:14px" onclick="demoCheckout()">Tạo hóa đơn demo</button>
+    <div class="hint">Đơn hàng sẽ được lưu vào hệ thống Digi Store. Sau khi gửi, shop sẽ liên hệ bạn qua Discord để xác nhận. Chưa thanh toán trực tuyến.</div>
+    <button class="btn" style="width:100%;margin-top:14px" onclick="submitOrder()">Gửi đơn hàng</button>
   </div>
 </div>
 <div class="overlay" id="adminOverlay" onclick="if(event.target===this)closeModal('adminOverlay')">
-  <div class="modal"><div class="modal-head"><h2>Quản trị sản phẩm (demo)</h2><button class="close" onclick="closeModal('adminOverlay')">Đóng</button></div>
-    <p class="hint">Chế độ quản trị demo chỉ lưu thay đổi trong trình duyệt hiện tại. Không có đăng nhập hay phân quyền bảo mật; không dùng làm trang admin thật.</p>
-    <div class="admin-grid">
-      <label class="wide">Tên sản phẩm<input id="aName" placeholder="Ví dụ: CapCut Pro"></label>
-      <label>Danh mục<select id="aCategory"><option value="discord">Discord</option><option value="game">Nạp game</option><option value="card">Thẻ cào</option><option value="premium">App Premium</option><option value="other">Khác</option></select></label>
-      <label>Giá bán (VND)<input id="aPrice" type="number" min="0" placeholder="10000"></label>
-      <label>Tồn kho<input id="aStock" type="number" min="0" placeholder="0"></label>
-      <label>Biểu tượng<input id="aIcon" maxlength="4" placeholder="✨"></label>
+  <div class="modal">
+    <div class="modal-head">
+      <h2>Quản lý đơn hàng</h2>
+      <button class="close" onclick="closeModal('adminOverlay')">Đóng</button>
     </div>
-    <button class="btn" style="width:100%;margin-top:14px" onclick="addProduct()">Thêm sản phẩm demo</button>
-    <button class="btn btn-light" style="width:100%;margin-top:8px" onclick="resetProducts()">Khôi phục dữ liệu mẫu</button>
+    <p class="hint">Khu vực dành cho tài khoản đã được cấp quyền quản trị Digi Store.</p>
+    <button class="btn btn-light" style="width:100%;margin:10px 0" onclick="loadAdminOrders()">↻ Làm mới đơn hàng</button>
+    <div id="ordersList">Đang chờ tải dữ liệu...</div>
   </div>
 </div>
-
 
 <div class="overlay" id="variantOverlay" onclick="if(event.target===this)closeModal('variantOverlay')">
  <div class="modal">
@@ -107,11 +104,64 @@ button,input,select{font:inherit}button{cursor:pointer;border:0}.wrap{width:min(
    Link server Discord
    <input id="variantInput" type="url" maxlength="2000" placeholder="https://discord.gg/..." style="width:100%;padding:12px;margin-top:6px">
   </label>
-  <button class="btn" style="width:100%;margin-top:16px" onclick="confirmVariant()">Thêm vào giỏ demo</button>
+  <button class="btn" style="width:100%;margin-top:16px" onclick="confirmVariant()">Thêm vào giỏ</button>
  </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+
+const SUPABASE_URL="https://hwjvnzzjfukuifxqwlih.supabase.co";
+const SUPABASE_KEY="sb_publishable_3sL5dyST5vV-D99sSp2Pmg_f8jwHpI8";
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentUser=null;
+
+function discordInfo(user){
+ const m=user.user_metadata||{};
+ const identity=(user.identities||[]).find(x=>x.provider==="discord");
+ const d=identity?.identity_data||{};
+ return {
+  id:String(m.provider_id||d.sub||d.id||m.sub||""),
+  username:String(m.user_name||m.preferred_username||m.name||m.full_name||"Discord user")
+ };
+}
+
+function renderAuthButton(){
+ const b=document.getElementById("discordLoginBtn");
+ if(!b)return;
+ b.textContent=currentUser?"Đăng xuất Discord":"Đăng nhập Discord";
+ b.onclick=currentUser?logoutDiscord:loginDiscord;
+}
+
+async function loginDiscord(){
+ const {error}=await supabaseClient.auth.signInWithOAuth({
+  provider:"discord",
+  options:{
+   redirectTo:"https://taiphattt39-wq.github.io/DIGISTORE/"
+  }
+ });
+ if(error)alert("Lỗi đăng nhập: "+error.message);
+}
+
+async function logoutDiscord(){
+ const {error}=await supabaseClient.auth.signOut();
+ if(error){alert(error.message);return;}
+ currentUser=null;
+ renderAuthButton();
+}
+
+async function initAuth(){
+ const {data,error}=await supabaseClient.auth.getSession();
+ if(error)console.error(error);
+ currentUser=data?.session?.user||null;
+ renderAuthButton();
+
+ supabaseClient.auth.onAuthStateChange((_event,session)=>{
+  currentUser=session?.user||null;
+  renderAuthButton();
+ });
+}
+
 const STORAGE_KEY="digi_store_products_v1";
 const categories=[
   {id:"all",name:"Tất cả"},
@@ -261,25 +311,161 @@ function changeQty(id,d){
  else item.quantity=qty;
  updateCartCount();renderCart();
 }
-function demoCheckout(){
+
+
+async function submitOrder(){
  const ids=Object.keys(cart);
- if(!ids.length){alert("Giỏ hàng đang trống.");return;}
- let total=0;
- const details=ids.map(id=>{
-  const item=cart[id],qty=typeof item==="number"?item:item.quantity;
-  const price=typeof item==="number"?0:item.price;
-  total+=price*qty;
-  return `${item.name||"Sản phẩm"} × ${qty} — ${money(price*qty)}`;
- }).join("\\n");
- const code="DG-DEMO-"+Date.now().toString().slice(-6);
- alert("HÓA ĐƠN MÔ PHỎNG\\n"+code+"\\n\\n"+details+"\\n\\nTổng: "+money(total)+"\\n\\nĐây không phải đơn hàng thật. Không có thanh toán hoặc trừ ví.");
- cart={};updateCartCount();renderCart();closeModal("cartOverlay");
+ if(!ids.length){
+  alert("Giỏ hàng đang trống.");
+  return;
+ }
+
+ if(!currentUser){
+  alert("Bạn cần đăng nhập Discord trước khi đặt hàng.");
+  await loginDiscord();
+  return;
+ }
+
+ const info=discordInfo(currentUser);
+ const orderCode="DG-"+Date.now();
+
+ const items=ids.map(id=>{
+  const item=cart[id];
+  return {
+   product_id:item.productId||id,
+   variant_id:item.variantId||null,
+   name:String(item.name||"Sản phẩm"),
+   price:Number(item.price||0),
+   quantity:Number(item.quantity||0),
+   discord_link:item.link||null
+  };
+ });
+
+ if(items.some(x=>!Number.isInteger(x.quantity)||x.quantity<1||
+    !Number.isFinite(x.price)||x.price<0)){
+  alert("Thông tin sản phẩm hoặc số lượng không hợp lệ.");
+  return;
+ }
+
+ const total=items.reduce((sum,x)=>sum+x.price*x.quantity,0);
+ const quantity=items.reduce((sum,x)=>sum+x.quantity,0);
+
+ const row={
+  user_id:currentUser.id,
+  discord_id:info.id,
+  discord_username:info.username,
+  product_name:items.map(x=>x.name).join(", "),
+  quantity,
+  status:"pending",
+  details:{
+   order_code:orderCode,
+   items,
+   total
+  }
+ };
+
+ const button=document.querySelector('#cartOverlay .btn[onclick="submitOrder()"]');
+ if(button){
+  button.disabled=true;
+  button.textContent="Đang gửi đơn...";
+ }
+
+ try{
+  const {error}=await supabaseClient.from("orders").insert(row);
+  if(error)throw error;
+
+  alert("ĐẶT HÀNG THÀNH CÔNG!\nMã đơn: "+orderCode+
+   "\nTổng cộng: "+money(total)+
+   "\nShop sẽ liên hệ bạn qua Discord để xác nhận.");
+
+  cart={};
+  updateCartCount();
+  renderCart();
+  closeModal("cartOverlay");
+ }catch(e){
+  alert("Không gửi được đơn hàng: "+(e.message||"Lỗi kết nối Supabase"));
+ }finally{
+  if(button){
+   button.disabled=false;
+   button.textContent="Gửi đơn hàng";
+  }
+ }
 }
-function openAdmin(){document.getElementById("adminOverlay").classList.add("show");}
+
+
+async function openAdmin(){
+ if(!currentUser){
+  alert("Vui lòng đăng nhập Discord trước.");
+  await loginDiscord();
+  return;
+ }
+ document.getElementById("adminOverlay").classList.add("show");
+ await loadAdminOrders();
+}
+
+async function loadAdminOrders(){
+ const box=document.getElementById("ordersList");
+ box.textContent="Đang tải đơn hàng...";
+
+ try{
+  const {data:admin,error:adminError}=await supabaseClient
+   .from("store_admins")
+   .select("user_id")
+   .eq("user_id",currentUser.id)
+   .maybeSingle();
+
+  if(adminError)throw adminError;
+
+  if(!admin){
+   box.innerHTML='<p class="empty">Tài khoản này chưa được cấp quyền quản trị.</p>';
+   return;
+  }
+
+  const {data:orders,error}=await supabaseClient
+   .from("orders")
+   .select("*")
+   .order("created_at",{ascending:false});
+
+  if(error)throw error;
+
+  if(!orders||!orders.length){
+   box.innerHTML='<p class="empty">Chưa có đơn hàng nào.</p>';
+   return;
+  }
+
+  box.innerHTML=orders.map(o=>{
+   const d=o.details||{};
+   const items=Array.isArray(d.items)?d.items:[];
+   const date=o.created_at?new Date(o.created_at).toLocaleString("vi-VN"):"";
+   const itemLines=items.map(x=>
+    `<div>${escapeHTML(x.name||"Sản phẩm")} × ${Number(x.quantity)||0} — ${money((Number(x.price)||0)*(Number(x.quantity)||0))}</div>`
+   ).join("");
+
+   return `<article style="padding:13px 0;border-bottom:1px solid #e8eaf4">
+    <strong>${escapeHTML(o.product_name||"Sản phẩm")}</strong>
+    <div style="font-size:13px;color:#737b94;margin-top:6px">
+     Mã đơn: ${escapeHTML(d.order_code||"")}
+     <br>Khách: ${escapeHTML(o.discord_username||"")}
+     <br>Discord ID: ${escapeHTML(o.discord_id||"")}
+     <br>Số lượng: ${Number(o.quantity)||1}
+     <br><strong>Chi tiết sản phẩm:</strong>
+     ${itemLines||"Không có chi tiết"}
+     <br><strong>Tổng tiền: ${money(d.total??0)}</strong>
+     <br>Trạng thái: ${escapeHTML(o.status||"pending")}
+     <br>Thời gian: ${escapeHTML(date)}
+    </div>
+   </article>`;
+  }).join("");
+ }catch(e){
+  box.innerHTML='<p class="empty">Không tải được đơn hàng: '+escapeHTML(e.message||"Lỗi")+'</p>';
+ }
+}
+
 function addProduct(){const name=document.getElementById("aName").value.trim(),price=Number(document.getElementById("aPrice").value),stock=Number(document.getElementById("aStock").value),category=document.getElementById("aCategory").value,icon=document.getElementById("aIcon").value.trim()||"✨";if(!name||!Number.isFinite(price)||price<0||!Number.isFinite(stock)||stock<0){alert("Vui lòng nhập tên, giá và tồn kho hợp lệ.");return;}products.push({id:"local-"+Date.now(),name,category,price,stock,icon,desc:"Sản phẩm do quản trị demo thêm"});saveProducts();renderProducts();["aName","aPrice","aStock","aIcon"].forEach(id=>document.getElementById(id).value="");alert("Đã thêm sản phẩm vào dữ liệu trình duyệt.");}
 function resetProducts(){if(!confirm("Khôi phục danh sách sản phẩm mẫu?"))return;products=sampleProducts.map(p=>({...p}));saveProducts();renderProducts();alert("Đã khôi phục dữ liệu mẫu.");}
 function closeModal(id){document.getElementById(id).classList.remove("show");}
 document.getElementById("year").textContent=new Date().getFullYear();
+initAuth();
 renderCategories();
 updateCartCount();
 loadProducts();
