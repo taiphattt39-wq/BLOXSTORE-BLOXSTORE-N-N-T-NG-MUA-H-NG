@@ -95,6 +95,22 @@ button,input,select{font:inherit}button{cursor:pointer;border:0}.wrap{width:min(
   </div>
 </div>
 
+
+<div class="overlay" id="variantOverlay" onclick="if(event.target===this)closeModal('variantOverlay')">
+ <div class="modal">
+  <div class="modal-head">
+   <h2 id="variantTitle">Chọn gói</h2>
+   <button class="close" onclick="closeModal('variantOverlay')">Đóng</button>
+  </div>
+  <div id="variantOptions"></div>
+  <label id="variantInputWrap" style="display:none;margin-top:14px">
+   Link server Discord
+   <input id="variantInput" type="url" maxlength="2000" placeholder="https://discord.gg/..." style="width:100%;padding:12px;margin-top:6px">
+  </label>
+  <button class="btn" style="width:100%;margin-top:16px" onclick="confirmVariant()">Thêm vào giỏ demo</button>
+ </div>
+</div>
+
 <script>
 const STORAGE_KEY="digi_store_products_v1";
 const categories=[
@@ -135,6 +151,9 @@ async function loadProducts(){
     String(p.category??p.categoryName??"").toLowerCase().includes("premium")||String(p.category??p.categoryName??"").toLowerCase().includes("app")?"premium":"other"),
    price:Number(p.partnerPrice??p.partner_price??0)+2000,
    stock:Number(p.availableStock??p.stock??p.quantity??0),
+   deliveryType:String(p.deliveryType??"AUTO").toUpperCase(),
+   productType:String(p.productType??""),
+   variants:Array.isArray(p.variants)?p.variants.map(v=>({...v,price:Number(v.partnerPrice??v.partner_price??v.originalPrice??0)+2000,inputFields:Array.isArray(v.inputFields)?v.inputFields:[]})):[],
    icon:"📦",
    desc:p.description??p.desc??"Sản phẩm Digi Store"
   }));
@@ -154,28 +173,108 @@ function renderProducts(){
  let list=products.filter(p=>(activeCategory==="all"||p.category===activeCategory)&&p.name.toLocaleLowerCase("vi").includes(q));
  const grid=document.getElementById("productGrid");
  if(!list.length){grid.innerHTML='<div class="empty">Không tìm thấy sản phẩm phù hợp.</div>';return;}
- grid.innerHTML=list.map(p=>`<article class="product">
+ grid.innerHTML=list.map(p=>{
+  const manual=p.deliveryType==="MANUAL";
+  const available=manual||Number(p.stock)>0;
+  const status=manual?"Giao thủ công":available?"● Còn hàng":"● Tạm hết hàng";
+  return `<article class="product">
    <div class="product-art"><div class="product-icon">${escapeHTML(p.icon||"✨")}</div></div>
    <div class="product-body"><span class="tag">${categoryName(p.category)}</span>
    <h3>${escapeHTML(p.name)}</h3><div class="desc">${escapeHTML(p.desc||"Sản phẩm số Digi Store")}</div>
-   <div class="price-row"><span class="price">${money(p.price)}</span></div>
-   <div class="stock ${Number(p.stock)<=0?"out":""}">${Number(p.stock)>0?"● Còn hàng":"● Tạm hết hàng"}</div>
-   <button class="add" ${Number(p.stock)<=0?"disabled":""} onclick="addToCart('${p.id}')">${Number(p.stock)>0?"＋ Thêm vào giỏ":"Hết hàng"}</button></div></article>`).join("");
+   <div class="price-row"><span class="price">${money(p.variants.length?Math.min(...p.variants.map(v=>v.price)):p.price)}</span></div>
+   <div class="stock ${!available?"out":""}">${status}</div>
+   <button class="add" ${!available?"disabled":""} onclick="${p.variants.length?`openVariant('${p.id}')`:`addToCart('${p.id}')`}">${p.variants.length?"＋ Chọn gói":manual?"＋ Đặt yêu cầu":available?"＋ Thêm vào giỏ":"Hết hàng"}</button></div></article>`;
+ }).join("");
 }
 function categoryName(id){return categories.find(c=>c.id===id)?.name||"Khác";}
 function escapeHTML(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function addToCart(id){const p=products.find(x=>x.id===id);if(!p||p.stock<=0)return;const count=cart[id]||0;if(count>=p.stock){alert("Số lượng vượt tồn kho demo.");return;}cart[id]=count+1;updateCartCount();}
-function updateCartCount(){document.getElementById("cartCount").textContent=Object.values(cart).reduce((a,b)=>a+b,0);}
+
+let selectedVariantProduct=null;
+function openVariant(id){
+ const p=products.find(x=>x.id===id);
+ if(!p||!p.variants.length)return;
+ selectedVariantProduct=p;
+ document.getElementById("variantTitle").textContent=p.name+" - Chọn gói";
+ document.getElementById("variantOptions").innerHTML=p.variants.map((v,i)=>`
+ <label style="display:flex;justify-content:space-between;gap:10px;padding:12px;border:1px solid #ddd;border-radius:10px;margin:8px 0">
+ <span><input type="radio" name="variantChoice" value="${i}" ${i===0?"checked":""}> ${escapeHTML(v.name)}</span>
+ <strong>${money(v.price)}</strong>
+ </label>`).join("");
+ const needsLink=p.variants.some(v=>(v.inputFields||[]).some(f=>f.required&&f.key==="link_server"));
+ document.getElementById("variantInputWrap").style.display=needsLink?"block":"none";
+ document.getElementById("variantInput").value="";
+ document.getElementById("variantOverlay").classList.add("show");
+}
+function confirmVariant(){
+ const p=selectedVariantProduct;
+ if(!p)return;
+ const choice=document.querySelector('input[name="variantChoice"]:checked');
+ if(!choice){alert("Vui lòng chọn gói.");return;}
+ const v=p.variants[Number(choice.value)];
+ if(!v)return;
+ const needsLink=(v.inputFields||[]).some(f=>f.required&&f.key==="link_server");
+ const link=document.getElementById("variantInput").value.trim();
+ if(needsLink&&!/^https:\/\/(discord\.gg|discord\.com\/invite)\/[A-Za-z0-9-]+\/?$/.test(link)){
+  alert("Vui lòng nhập link mời server Discord hợp lệ.");
+  return;
+ }
+ const key=p.id+"::"+String(v.id??choice.value);
+ cart[key]={productId:p.id,variantId:String(v.id??choice.value),name:p.name+" - "+v.name,price:v.price,quantity:1,link};
+ updateCartCount();
+ closeModal("variantOverlay");
+ selectedVariantProduct=null;
+ alert("Đã thêm gói vào giỏ demo.");
+}
+function addToCart(id){
+ const p=products.find(x=>x.id===id);
+ if(!p||p.variants.length)return;
+ const manual=p.deliveryType==="MANUAL";
+ if(!manual&&p.stock<=0)return;
+ const key=p.id;
+ if(!cart[key])cart[key]={productId:p.id,name:p.name,price:p.price,quantity:0};
+ if(!manual&&cart[key].quantity>=p.stock){alert("Số lượng vượt tồn kho.");return;}
+ cart[key].quantity++;
+ updateCartCount();
+}
+function updateCartCount(){
+ document.getElementById("cartCount").textContent=Object.values(cart).reduce((a,b)=>a+(typeof b==="number"?b:b.quantity),0);
+}
 function openCart(){renderCart();document.getElementById("cartOverlay").classList.add("show");}
 function renderCart(){
- const lines=document.getElementById("cartLines"),ids=Object.keys(cart).filter(id=>cart[id]>0);
+ const lines=document.getElementById("cartLines");
+ const ids=Object.keys(cart);
  if(!ids.length){lines.innerHTML='<div class="empty">Giỏ hàng đang trống.</div>';document.getElementById("cartTotal").textContent=money(0);return;}
  let total=0;
- lines.innerHTML=ids.map(id=>{const p=products.find(x=>x.id===id);if(!p)return"";total+=p.price*cart[id];return `<div class="cart-line"><div><strong>${escapeHTML(p.name)}</strong><small>${money(p.price)} × ${cart[id]}</small></div><div class="qty"><button onclick="changeQty('${id}',-1)">−</button><b>${cart[id]}</b><button onclick="changeQty('${id}',1)">+</button></div></div>`;}).join("");
+ lines.innerHTML=ids.map(id=>{
+  const item=cart[id],qty=typeof item==="number"?item:item.quantity;
+  const price=typeof item==="number"?0:item.price;
+  total+=price*qty;
+  return `<div class="cart-line"><div><strong>${escapeHTML(item.name||"Sản phẩm")}</strong><small>${money(price)} × ${qty}${item.link?"<br>Link Discord: "+escapeHTML(item.link):""}</small></div><div class="qty"><button onclick="changeQty('${id}',-1)">−</button><b>${qty}</b><button onclick="changeQty('${id}',1)">+</button></div></div>`;
+ }).join("");
  document.getElementById("cartTotal").textContent=money(total);
 }
-function changeQty(id,d){const p=products.find(x=>x.id===id);cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];else if(p&&cart[id]>p.stock)cart[id]=p.stock;updateCartCount();renderCart();}
-function demoCheckout(){const ids=Object.keys(cart);if(!ids.length){alert("Giỏ hàng đang trống.");return;}let total=0;const details=ids.map(id=>{const p=products.find(x=>x.id===id);total+=p.price*cart[id];return `${p.name} × ${cart[id]} — ${money(p.price*cart[id])}`;}).join("\n");const code="DG-DEMO-"+Date.now().toString().slice(-6);alert("HÓA ĐƠN MÔ PHỎNG\n"+code+"\n\n"+details+"\n\nTổng: "+money(total)+"\n\nĐây không phải đơn hàng thật. Không có thanh toán hoặc trừ ví.");cart={};updateCartCount();renderCart();closeModal("cartOverlay");}
+function changeQty(id,d){
+ const item=cart[id];if(!item)return;
+ const qty=(typeof item==="number"?item:item.quantity)+d;
+ if(qty<=0)delete cart[id];
+ else if(typeof item==="number")cart[id]=qty;
+ else item.quantity=qty;
+ updateCartCount();renderCart();
+}
+function demoCheckout(){
+ const ids=Object.keys(cart);
+ if(!ids.length){alert("Giỏ hàng đang trống.");return;}
+ let total=0;
+ const details=ids.map(id=>{
+  const item=cart[id],qty=typeof item==="number"?item:item.quantity;
+  const price=typeof item==="number"?0:item.price;
+  total+=price*qty;
+  return `${item.name||"Sản phẩm"} × ${qty} — ${money(price*qty)}`;
+ }).join("\\n");
+ const code="DG-DEMO-"+Date.now().toString().slice(-6);
+ alert("HÓA ĐƠN MÔ PHỎNG\\n"+code+"\\n\\n"+details+"\\n\\nTổng: "+money(total)+"\\n\\nĐây không phải đơn hàng thật. Không có thanh toán hoặc trừ ví.");
+ cart={};updateCartCount();renderCart();closeModal("cartOverlay");
+}
 function openAdmin(){document.getElementById("adminOverlay").classList.add("show");}
 function addProduct(){const name=document.getElementById("aName").value.trim(),price=Number(document.getElementById("aPrice").value),stock=Number(document.getElementById("aStock").value),category=document.getElementById("aCategory").value,icon=document.getElementById("aIcon").value.trim()||"✨";if(!name||!Number.isFinite(price)||price<0||!Number.isFinite(stock)||stock<0){alert("Vui lòng nhập tên, giá và tồn kho hợp lệ.");return;}products.push({id:"local-"+Date.now(),name,category,price,stock,icon,desc:"Sản phẩm do quản trị demo thêm"});saveProducts();renderProducts();["aName","aPrice","aStock","aIcon"].forEach(id=>document.getElementById(id).value="");alert("Đã thêm sản phẩm vào dữ liệu trình duyệt.");}
 function resetProducts(){if(!confirm("Khôi phục danh sách sản phẩm mẫu?"))return;products=sampleProducts.map(p=>({...p}));saveProducts();renderProducts();alert("Đã khôi phục dữ liệu mẫu.");}
