@@ -175,7 +175,7 @@ function renderProducts(){
  if(!list.length){grid.innerHTML='<div class="empty">Không tìm thấy sản phẩm phù hợp.</div>';return;}
  grid.innerHTML=list.map(p=>{
   const manual=p.deliveryType==="MANUAL";
-  const available=manual||Number(p.stock)>0;
+  const available=manual||p.deliveryType==="AUTO_STOCK"&&Number(p.stock)>0;
   const status=manual?"Giao thủ công":available?"● Còn hàng":"● Tạm hết hàng";
   return `<article class="product">
    <div class="product-art"><div class="product-icon">${escapeHTML(p.icon||"✨")}</div></div>
