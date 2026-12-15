@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digi Decor</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f3ff;color:#24213a;font-family:Arial}
+header{padding:28px 18px;background:linear-gradient(120deg,#6555d9,#a477e8);color:white}
+header h1{margin:0;font-size:30px}
+header p{margin-bottom:0}
+main{max-width:1100px;margin:auto;padding:20px}
+input{width:100%;padding:13px;border:1px solid #ddd;border-radius:12px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px}
+.item{background:white;padding:16px;border-radius:15px;border:1px solid #eee}
+.item h3{font-size:15px;min-height:36px}
+.price{color:#6555d9;font-weight:bold;font-size:19px}
+.type{font-size:12px;color:#777}
+</style>
+</head>
+<body>
+<header>
+<h1>✦ DIGI DECOR</h1>
+<p>Thế giới Decor Discord của bạn</p>
+</header>
+<main>
+<input id="search" placeholder="Tìm kiếm sản phẩm Decor...">
+<div id="products" class="grid">Đang tải sản phẩm...</div>
+</main>
+<script>
+let products=[];
+const money=n=>Number(n||0).toLocaleString("vi-VN")+"đ";
+
+async function load(){
+ const res=await fetch("./decor-products.json");
+ const data=await res.json();
+ products=Array.isArray(data)?data:[];
+ render();
+}
+
+function render(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const list=products.filter(p=>
+  (p.name||"").toLowerCase().includes(q)
+ );
+ document.getElementById("products").innerHTML=list.map(p=>`
+  <article class="item">
+   <div class="type">DISCORD DECOR</div>
+   <h3>${escapeHTML(p.displayName||p.name)}</h3>
+   <div class="price">${money(Number(p.partnerPrice||0)+2000)}</div>
+   <p class="type">${p.deliveryType==="MANUAL"?"Giao thủ công":"Kiểm tra tồn kho"}</p>
+  </article>
+ `).join("")||"Không tìm thấy sản phẩm.";
+}
+
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+document.getElementById("search").addEventListener("input",render);
+load().catch(()=>document.getElementById("products").textContent="Không tải được dữ liệu.");
+</script>
+</body>
+</html>
+
